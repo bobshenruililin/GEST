@@ -1,0 +1,72 @@
+{
+  "awning-lilac": {
+    "width": 1815,
+    "height": 866,
+    "bounds": [
+      133,
+      125,
+      1682,
+      740
+    ]
+  },
+  "awning-coral": {
+    "width": 2172,
+    "height": 724,
+    "bounds": [
+      44,
+      108,
+      2128,
+      627
+    ]
+  },
+  "awning-mint": {
+    "width": 2022,
+    "height": 778,
+    "bounds": [
+      92,
+      99,
+      1927,
+      705
+    ]
+  },
+  "sun": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      80,
+      64,
+      1162,
+      1191
+    ]
+  },
+  "minibus": {
+    "width": 1916,
+    "height": 821,
+    "bounds": [
+      70,
+      67,
+      1846,
+      773
+    ]
+  },
+  "sun-flustered": {
+    "width": 1254,
+    "height": 1254,
+    "bounds": [
+      65,
+      37,
+      1236,
+      1204
+    ]
+  },
+  "speech-bubble": {
+    "width": 2172,
+    "height": 724,
+    "bounds": [
+      42,
+      46,
+      2129,
+      700
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+export const text = {
+  en: {
+    arcade: "The Sun Has an Attitude",
+    covered: "in the shade",
+    restart: "Start again",
+    back: "Choose a game",
+    pause: "Pause",
+    resume: "Keep playing",
+    paused: "Take a breather.",
+    pauseSub: "Your street will be right here.",
+    win: "Room for everyone.",
+    question: "On this street, what would you check next?",
+    seat: "Somewhere to sit",
+    time: "Shade at other times",
+    access: "Getting there",
+    seatDetail:
+      "Granny Chan needed the seat and the shade in the same place. Ask the people who wait here what they need.",
+    timeDetail:
+      "Come back later. Does the shadow still reach the queue when people actually use the stop?",
+    accessDetail:
+      "Walk the route with the people who use it. Check crossings, distance and whether there is room to move.",
+    friend: "Pass it to a friend",
+    other: "Try the other game",
+    result: "Nice shade work.",
+    best: "Best on this device",
+    arcadeInsight:
+      "Moving one awning is hard work. What if the shade stayed where people wait?",
+    sound: "Turn sound on",
+    mute: "Mute sound",
+    full: "Full screen",
+    aboutTitle: "Who gets to cool down?",
+    aboutBody:
+      "Bob brought this question back from GEST in Valencia. This little street turns his Climate & Health Action Lab into something you can play: notice who is covered, look again, and change your design.",
+    aboutNote:
+      "A fictional street and simplified shadows. Scores describe game coverage, not temperatures or health outcomes. The next step is testing the ideas with people who actually use a bus stop.",
+    aboutCredit:
+      "Created for the GreenTech Youth Learning Lab. With thanks to The HKFYG Leadership Institute & Hang Seng Bank.",
+    close: "Back to the street",
+    ready: "Loading the little street…",
+    shadeNames: ["Mint awning", "Lilac awning", "Coral awning"],
+  },
+  zh: {
+    arcade: "太陽有啲囂張",
+    covered: "個有陰涼位",
+    restart: "重新開始",
+    back: "揀另一個遊戲",
+    pause: "暫停",
+    resume: "繼續玩",
+    paused: "休息一陣。",
+    pauseSub: "條街喺度等你。",
+    win: "大家都有位。",
+    question: "如果係真實街道，下一步你會檢查啲咩？",
+    seat: "有冇位坐",
+    time: "其他時間嘅影子",
+    access: "點樣行過去",
+    seatDetail: "陳婆婆需要有陰涼嘅座位。問問等車嘅人，佢哋真正需要啲咩。",
+    timeDetail: "遲啲再嚟睇。大家等車嗰陣，影子仲遮唔遮到條隊？",
+    accessDetail: "同使用巴士站嘅人行一次。留意過路、距離，同埋夠唔夠位通過。",
+    friend: "到你朋友喇",
+    other: "試另一個遊戲",
+    result: "遮得唔錯！",
+    best: "本機最佳紀錄",
+    arcadeInsight: "不停移動帳篷好忙。如果陰涼位本來就喺大家等車嘅地方呢？",
+    sound: "開啟音效",
+    mute: "關閉音效",
+    full: "全螢幕",
+    aboutTitle: "邊個有位涼一涼？",
+    aboutBody:
+      "Bob 喺 Valencia 的 GEST 會議後，把呢個問題帶返香港。小遊戲將「氣候與健康行動實驗室」變成可以動手試嘅體驗：觀察、再諗一諗、調整設計。",
+    aboutNote:
+      "呢度係虛構街道，影子亦經過簡化。分數只代表遊戲中嘅遮陰，唔係溫度或健康結果。下一步係同真正使用巴士站嘅人一齊測試。",
+    aboutCredit:
+      "為 GreenTech Youth Learning Lab 製作。感謝香港青年協會領袖學院及恒生銀行支持。",
+    close: "返去條街",
+    ready: "小街坊準備緊⋯",
+    shadeNames: ["綠色帳篷", "紫色帳篷", "橙色帳篷"],
+  },
+};
