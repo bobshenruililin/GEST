@@ -2,6 +2,8 @@
 
 Two illustrated games for Bob Shen Ruililin's GreenTech Youth Learning Lab booth, built around the question he brought home from GEST in Valencia: **who can actually reach shade?**
 
+**[Play on your Mac](https://gest-shade-shift.vercel.app)**
+
 ![The painted Mac game scene](docs/screenshots/mac-home.png)
 
 Designed for a **Mac, with a trackpad, mouse or keyboard**. The painted street fills the window; there is no phone layout or framed game card.
