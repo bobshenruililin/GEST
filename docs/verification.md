@@ -15,6 +15,8 @@ Screenshots are in `docs/screenshots/`. Tests use Playwright and Chromium in the
 
 The game is available at https://gest-shade-shift.vercel.app. Production deployment `dpl_5shRCL3UT5UpNKepqphyrZqDx2GY` was built from commit `0baeebc220e16588e60a73d18227a8d42fe44f7f` on Node 24. The public URL returned HTTP 200 without authentication. The same production offline check passed against that live URL, including reload, both games and Chinese text with network access disabled. Preview deployments retain sign-in protection.
 
+For the live browser check, Chromium needed a test-only certificate override for this workspace's HTTPS inspection proxy (issuer `openai.com`); ordinary `curl` verified the public HTTPS request separately. No certificate settings were changed in the game or deployment. The app release fingerprint is `shade-shift-4675205245b4`; subsequent documentation commits leave those app assets unchanged.
+
 ## Reproduce
 
 ```sh
