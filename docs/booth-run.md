@@ -1,14 +1,21 @@
-# Running the booth on a Mac
+# The Mac, the iPad and a pile of sticky notes
 
-Open the game before guests arrive, let the painting finish loading, and switch to full screen. Enter each mode once. Switch off Wi-Fi and reload as a final booth check, then return to the title screen. Keep the browser tab open.
+1. Download [Shade-Shift.html](https://gest-shade-shift.vercel.app/play-offline.html) onto the Mac while connected. Open the saved copy in a current browser. It starts even if the venue Wi-Fi drops. The website also caches all games when the menu says **Ready offline**.
+2. Open [the question](https://gest-shade-shift.vercel.app/notes) on the iPad. Leave sticky notes and a pen beside it. A visitor can draw their idea while a friend plays. Put their notes beside the poster.
+3. Start the Mac in full screen. Sound starts muted. Use 繁 or EN to switch language. Escape pauses a live game and switching tabs pauses it automatically. Choose **Games** to hand over to someone new.
 
-- Lead with **Build a shady street**. A visitor slides the roofs; a friend can spot gaps or suggest a move. Roofs push one another instead of passing through.
-- Six situations build toward a 12-second afternoon test. There is no puzzle timer. Let the seated neighbour and moving shadows do the explaining.
-- **The Sun Has an Attitude** lasts 2 minutes 15 seconds. Watch the dotted next-target cue; keep the active pair shaded. Each new wave changes the rhythm, with a short break between waves.
-- Sound begins muted. Enable it only if it helps in the room. There are no sudden loud effects.
-- English / 繁體中文 can be switched at any time. Mouse and trackpad give direct control. `Tab`, arrow keys and `Shift` + arrow also work.
-- `Escape` pauses; switching away from the tab pauses automatically. Restart clears the current game. “Pass it to a friend” starts a fresh attempt. The best arcade score stays on this Mac.
+## Three starting lines
 
-A useful speaking cue after a game: **“What would you check at the real bus stop?”** The three ending choices—seating, shade at other times and access—each open a concrete observation to make. None is a wrong answer.
+**“Can you get the heat spirit to dance?”** In Valencia, move the pointer left or right to bring the cape over the blue tile. Click when the ring flashes. The first pass waits for the player. Arrow keys or 1, 2 and 3 move the cape and Space sweeps. The gold belt story on the title screen ends with a question about food from home.
 
-The existing poster, workbook and atlas need no changes to support this build. If the computer is unavailable, the poster sticker vote still offers the same starting question.
+**“Can you catch more suns than your friend?”** Follow the target with the awning. Use the trackpad or press 1, 2 or 3. A friend can call out where the next dotted cue appears. The percentage measures how long people had shade. The counter measures catches.
+
+**“Who’s still waiting in the sun?”** Move a roof. A roof can push its neighbour. Watch the seated passenger and the crossings. Use Undo or Command-Z to try again. Tab selects a roof and Shift with an arrow key moves it further. The last check takes 12 seconds. A failed check marks the spots that need a second look.
+
+## A question for the wall
+
+**等車唔想咁熱，你會加啲咩？**
+
+**What would you add to make this stop cooler?**
+
+Draw it or write it. Stick it beside the poster. If someone stays for a chat, ask who would find it hardest to reach the improvement they drew.

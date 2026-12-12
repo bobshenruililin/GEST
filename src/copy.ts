@@ -20,7 +20,6 @@ export const text = {
     accessDetail:
       "Walk the route with the people who use it. Check crossings, distance and whether there is room to move.",
     friend: "Pass it to a friend",
-    other: "Try the other game",
     result: "Nice shade work.",
     best: "Best on this device",
     arcadeInsight:
@@ -57,7 +56,6 @@ export const text = {
     timeDetail: "遲啲再嚟睇。大家等車嗰陣，影子仲遮唔遮到條隊？",
     accessDetail: "同使用巴士站嘅人行一次。留意過路、距離，同埋夠唔夠位通過。",
     friend: "到你朋友喇",
-    other: "試另一個遊戲",
     result: "遮得唔錯！",
     best: "本機最佳紀錄",
     arcadeInsight: "不停移動帳篷好忙。如果陰涼位本來就喺大家等車嘅地方呢？",

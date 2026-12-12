@@ -1,3 +1,4 @@
+import { art } from "./links";
 import walks from "./walk-bounds.json";
 // Only the six padded standing characters use this atlas. Every walk sheet has four full poses.
 export const RECTS = [
@@ -38,7 +39,7 @@ export function Sprite({
     >
       <svg x={sx} y={sy} width={sw} height={sh} overflow="hidden">
         <image
-          href="/art/neighbours.png"
+          href={art("neighbours")}
           x={-sx}
           y={-sy}
           width="1448"
@@ -78,7 +79,7 @@ export function WalkSprite({
         aria-hidden="true"
       >
         <image
-          href={`/art/walk-${id}.png`}
+          href={art("walk-" + id)}
           width={sheet.width}
           height={sheet.height}
         />

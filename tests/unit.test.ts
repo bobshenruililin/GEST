@@ -13,6 +13,9 @@ import {
   roofClamp,
   shiftRoofs,
   ROOF_GAP,
+  crossingClear,
+  sunLands,
+  TOTAL_SHOTS,
 } from "../src/rules";
 
 describe("the shared shade geometry", () => {
@@ -30,17 +33,32 @@ describe("the shared shade geometry", () => {
     }
   });
   it("warns about the actual next pair in every wave", () => {
-    for (const [time, change] of [
-      [4, 4.6],
-      [51, 51.5],
-      [95, 95.7],
-    ]) {
-      expect(waveAt(time).warning).toBe(true);
-      expect(waveAt(time).next).toBe(waveAt(change).group);
-      expect(waveAt(time).group).not.toBe(waveAt(time).next);
+    const beats = new Set<number>();
+    for (let i = 1; i < GAME_SECONDS * 100; i++) {
+      const current = waveAt(i / 100),
+        last = waveAt((i - 1) / 100);
+      if (!current.resting) beats.add(current.beat);
+      if (current.beat === last.beat || current.resting) continue;
+      expect(last.warning).toBe(true);
+      expect(last.next).toBe(current.group);
+      expect(last.group).not.toBe(current.group);
     }
+    expect(beats.size).toBe(TOTAL_SHOTS);
+  });
+  it("separates an edge catch from a catch covering the full pair", () => {
+    const roof = { ...freshRoofs()[0], x: 410 };
+    expect(sunLands(ARCADE_PEOPLE, 0, roof, 0)).toMatchObject({
+      hit: true,
+      perfect: true,
+    });
+    expect(sunLands(ARCADE_PEOPLE, 0, roof, 113)).toMatchObject({
+      hit: true,
+      perfect: false,
+    });
+    expect(sunLands(ARCADE_PEOPLE, 0, { ...roof, x: 710 }, 0).hit).toBe(false);
   });
   it("does not award score for a missing frame or after the game ends", () => {
+    expect(waveAt(-0.016)).toEqual(waveAt(0));
     const roof = { x: 410, width: 520, art: "awning-coral" as const };
     expect(arcadeStep(0, 100, roof)).toEqual({ earned: 0.2, possible: 0.2 });
     expect(arcadeStep(135, 0.1, roof)).toEqual({ earned: 0, possible: 0 });
@@ -59,6 +77,9 @@ describe("rebuilt street rules", () => {
     ];
     LEVELS.forEach((level, i) => {
       const roofs = freshRoofs().map((r, j) => ({ ...r, x: solutions[i][j] }));
+      expect(crossingClear(roofs, level.crossing)).toBe(true);
+      if (level.crossing)
+        expect(crossingClear(freshRoofs(), level.crossing)).toBe(false);
       expect(
         getCoverage(level.people, roofs, level.offset).every(Boolean),
         level.en,
@@ -183,5 +204,77 @@ describe("neighbours move into nearby shade", () => {
     const moved = ARCADE_PEOPLE.map((p) => ({ ...p, x: p.x + 500 }));
     expect(arcadeStep(0, 0.1, roof, moved).earned).toBe(0);
     expect(arcadeStep(0, 0.1, roof).earned).toBe(0.2);
+  });
+});
+
+import { PlazaGame, TOTAL, generatePattern } from "../src/plaza/game";
+describe("Valencia", () => {
+  it("gives the visitor an untimed practice and never pays out for a premature or repeated sweep", () => {
+    const game = new PlazaGame();
+    game.start();
+    for (let frame = 0; frame < 800; frame++) game.tick(1 / 30);
+    expect(game.phase).toBe("lineup");
+    game.sweep();
+    expect(game.score).toBe(0);
+    game.steer(-1);
+    for (let frame = 0; frame < 300; frame++) game.tick(1 / 30);
+    expect(game.ready).toBe(true);
+    game.sweep();
+    expect(game.score).toBe(150);
+    game.sweep();
+    game.tick(0.01);
+    expect(game.splashes).toBe(1);
+    game.paused = true;
+    const state = JSON.stringify(game);
+    game.tick(1);
+    game.sweep();
+    game.steer(1);
+    expect(JSON.stringify(game)).toBe(state);
+  });
+  it("can play every pass cleanly, including the late turns, and start again", () => {
+    for (const fps of [20, 60, 120]) {
+      const g = new PlazaGame();
+      g.start();
+      const stages = new Set();
+      let seconds = 0;
+      while (g.phase !== "finish" && seconds < 180) {
+        if (g.phase === "lineup" || g.phase === "charge") g.steer(g.primary);
+        if (g.phase === "charge" && g.age >= g.travel) g.sweep();
+        stages.add(g.round);
+        seconds += 1 / fps;
+        g.tick(1 / fps);
+      }
+      expect(g.phase).toBe("finish");
+      expect(seconds).toBeGreaterThan(120);
+      expect(stages.size).toBe(3);
+      expect(g.perfects).toBe(TOTAL);
+      expect(g.longest).toBe(TOTAL);
+      expect(g.score).toBe(5850);
+      g.start();
+      expect(g.score + g.pass + g.splashes + g.streak + g.longest).toBe(0);
+    }
+  });
+  it("offers a wider window after a miss and keeps advancing when a player misses", () => {
+    const g = new PlazaGame();
+    g.start();
+    g.steer(-1);
+    for (let i = 0; i < 150; i++) g.tick(1 / 30);
+    g.sweep();
+    const initial = g.early;
+    while (g.pass < 2 && g.time < 20) g.tick(1 / 30);
+    expect(g.streak).toBe(0);
+    expect(g.early).toBeGreaterThan(initial);
+    while (g.phase !== "finish" && g.time < 200) g.tick(1 / 30);
+    expect(g.phase).toBe("finish");
+    expect(g.splashes).toBe(1);
+  });
+  it("uses all three tiles and never stays put even with a repetitive random source", () => {
+    for (const random of [() => 0, () => 1]) {
+      const p = generatePattern(random);
+      for (let i = 1; i < p.length; i++) {
+        expect(p[i]).not.toBe(p[i - 1]);
+        if (i > 3) expect(new Set(p.slice(i - 4, i + 1)).size).toBe(3);
+      }
+    }
   });
 });

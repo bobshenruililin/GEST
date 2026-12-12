@@ -1,3 +1,4 @@
+import { art } from "./links";
 import { Sprite, WalkSprite } from "./art";
 import bounds from "./asset-bounds.json";
 export type ArtKey = keyof typeof bounds;
@@ -21,7 +22,7 @@ export function Artwork({
   return (
     <image
       className={className}
-      href={`/art/${name}.png`}
+      href={art(name)}
       x={x - left * scale}
       y={y - top * scale}
       width={a.width * scale}
@@ -181,7 +182,7 @@ export function WorldLayers({
           ))}
         </mask>
       </defs>
-      <image href="/art/street-mac.png" y="-240" width="1920" height="1320" />
+      <image href={art("street-mac")} y="-240" width="1920" height="1320" />
       {showRays && (
         <g className="sunlight-rays" pointerEvents="none">
           {rays.map((r, i) => (

@@ -2,9 +2,13 @@
 
 The visual direction comes from Bob's supplied gouache/cut-paper Hong Kong street, neighbours, striped awnings and cheeky sun. All production illustrations were prepared with native image generation. No third-party game artwork is used.
 
+## Valencia
+
+The plaza painting in `assets/art/plaza.png` was made for this game with native image generation. The dancer, gold belt and heat spirit are original meshes built in code. Articulated joints, a deforming cloth, paint shaders, projected shadows and the fountain give the scene depth. The ceramic designs are drawn with canvas. Orange trees use a shared render of a procedurally sculpted crown. Audio is synthesized locally.
+
 ## Whole object assets
 
-The first shared atlas made roofs and vehicles difficult to crop and scale. Those objects were regenerated separately. The runtime draws their complete source image; measured alpha bounds calibrate visible width, without guessing a cut inside a sprite sheet.
+The build uses Sharp to pack the full-resolution PNGs in `assets/art/` as WebP files. The first shared atlas made roofs and vehicles difficult to crop and scale. Those objects were regenerated separately. The runtime draws their complete source image; measured alpha bounds calibrate visible width, without guessing a cut inside a sprite sheet.
 
 | File | Purpose |
 |---|---|

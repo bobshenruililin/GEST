@@ -8,6 +8,7 @@ export type Level = {
   noteZh: string;
   offset: number;
   people: Neighbour[];
+  crossing?: number;
 };
 const crowd = (xs: number[], ids = [0, 1, 2, 3, 4, 5]) =>
   xs.map((x, i) => ({ x, id: ids[i] }));
@@ -37,20 +38,22 @@ export const LEVELS: Level[] = [
     people: crowd([280, 500, 800, 1000, 1360, 1570]),
   },
   {
-    en: "A longer queue.",
-    zh: "條隊長咗。",
-    noteEn: "Same three roofs. A little more space between neighbours.",
-    noteZh: "同樣三個帳篷，街坊之間多咗距離。",
+    en: "Mind the crossing.",
+    zh: "留條路俾人過。",
+    noteEn: "Shade the queue. Leave a gap above the stripes.",
+    noteZh: "幫街坊遮陰，斑馬線上面要留空。",
+    crossing: 1328,
     offset: -100,
-    people: crowd([260, 570, 860, 1100, 1420, 1680]),
+    people: crowd([260, 570, 860, 1100, 1490, 1680]),
   },
   {
     en: "Later in the afternoon.",
     zh: "下晝再嚟睇。",
-    noteEn: "Can your design keep up with this new angle?",
-    noteZh: "陽光換個角度，仲遮唔遮到大家？",
+    noteEn: "The crossing has moved. Can you keep it clear as the sun shifts?",
+    noteZh: "斑馬線搬咗，太陽又轉位，仲遮唔遮到大家？",
+    crossing: 595,
     offset: 140,
-    people: crowd([310, 600, 850, 1130, 1430, 1680]),
+    people: crowd([310, 455, 850, 1130, 1430, 1680]),
   },
   {
     en: "Will it last?",
@@ -72,6 +75,13 @@ export function freshRoofs(): Roof[] {
 export const roofClamp = (x: number, width: number) =>
   Math.max(width / 2 + 20, Math.min(1900 - width / 2, x));
 export const ROOF_GAP = 8;
+export const CROSSING_HALF = 56;
+export function crossingClear(roofs: Roof[], crossing?: number) {
+  return (
+    crossing === undefined ||
+    roofs.every((r) => Math.abs(r.x - crossing) >= r.width / 2 + CROSSING_HALF)
+  );
+}
 /** Solid roofs keep their order. A dragged roof can push its neighbours, but never leave the street. */
 export function roofLimits(roofs: Roof[], id: number) {
   const left =
@@ -108,23 +118,48 @@ export const getCoverage = (
   roofs: Roof[],
   offset: number,
 ) => people.map((p) => coveredByRoof(p.x, roofs, offset));
-const SEQUENCE = [0, 1, 2, 0, 2, 1, 0, 1, 2, 1, 0, 2, 1, 2, 0];
+const SEQUENCE = [0, 1, 2, 0, 2, 1, 0, 1, 2, 1, 0, 2, 1, 2, 0, 1, 2];
+const SHOTS = [15, 20, 28];
+export const TOTAL_SHOTS = SHOTS.reduce((n, v) => n + v, 0);
+export const IMPACT = 0.71;
+export function aimFor(people: Neighbour[], group: number, offset: number) {
+  return (people[group * 2].x + people[group * 2 + 1].x) / 2 - offset;
+}
+export function sunLands(
+  people: Neighbour[],
+  group: number,
+  roof: Roof,
+  offset: number,
+) {
+  const x = aimFor(people, group, offset);
+  const hit = Math.abs(x - roof.x) <= roof.width / 2 - 24;
+  const perfect =
+    hit &&
+    people
+      .slice(group * 2, group * 2 + 2)
+      .every((p) => coveredByRoof(p.x, [roof], offset));
+  return { x, hit, perfect };
+}
 export function waveAt(t: number) {
+  t = Math.max(0, Math.min(t, GAME_SECONDS));
   const wave = Math.min(2, Math.floor(t / 45));
   const local = t - wave * 45;
   const resting = wave > 0 && local < 3;
   const playTime = Math.max(0, local - (wave > 0 ? 3 : 0));
-  const period = [4.5, 3.4, 2.6][wave];
-  const index = Math.floor(playTime / period);
-  const group = SEQUENCE[(index + wave * 3) % SEQUENCE.length];
-  const next = SEQUENCE[(index + 1 + wave * 3) % SEQUENCE.length];
+  const period = (wave === 0 ? 45 : 42) / SHOTS[wave];
+  const index = Math.min(SHOTS[wave] - 1, Math.floor(playTime / period + 1e-9));
+  const beat = index + SHOTS.slice(0, wave).reduce((n, v) => n + v, 0);
+  const group = SEQUENCE[beat % SEQUENCE.length];
+  const next = SEQUENCE[(beat + 1) % SEQUENCE.length];
+  const progress = Math.max(0, (playTime - index * period) / period);
   return {
     wave,
-    beat: wave * 100 + index,
+    beat,
+    progress,
     resting,
     group,
     next,
-    warning: !resting && playTime % period > period - 0.9,
+    warning: !resting && index < SHOTS[wave] - 1 && progress >= IMPACT,
     offset:
       wave === 0
         ? 0
@@ -153,7 +188,7 @@ export function readBest() {
       0,
       Math.min(
         100,
-        Number(localStorage.getItem("shade-shift-v2-best") || 0) || 0,
+        Number(localStorage.getItem("shade-shift-v3-best") || 0) || 0,
       ),
     );
   } catch {
@@ -163,7 +198,7 @@ export function readBest() {
 export function writeBest(n: number) {
   const value = Math.max(readBest(), n);
   try {
-    localStorage.setItem("shade-shift-v2-best", String(value));
+    localStorage.setItem("shade-shift-v3-best", String(value));
   } catch {
     /* local storage is optional */
   }

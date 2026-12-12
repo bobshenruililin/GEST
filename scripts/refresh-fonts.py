@@ -10,8 +10,7 @@ from fontTools.ttLib import TTFont
 import re
 
 root = Path(__file__).resolve().parents[1]
-source = ''.join(p.read_text() for p in (root / 'src').glob('*.tsx'))
-source += (root / 'src/copy.ts').read_text() + (root / 'src/rules.ts').read_text()
+source = ''.join(p.read_text() for p in (root / 'src').rglob('*.ts*') if p.suffix in {'.ts','.tsx'})
 characters = sorted({c for c in source if 0x3000 <= ord(c) <= 0x9fff or 0xff00 <= ord(c) <= 0xffef})
 url = 'https://fonts.googleapis.com/css2?' + urlencode({
     'family': 'Noto Sans TC:wght@400;700', 'text': ''.join(characters), 'display': 'swap'

@@ -172,7 +172,7 @@ svg {
   box-shadow: none;
 }
 .green {
-  background: transparent url("/art/paint-stroke.png") center/100% 100%
+  background: transparent url("/art/paint-stroke.webp") center/100% 100%
     no-repeat;
   color: #fff5d7;
   padding: 16px 30px;
@@ -800,5 +800,271 @@ svg {
   *:after {
     animation: none !important;
     transition: none !important;
+  }
+}
+.home-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+}
+.control-buttons .language {
+  font-family: Noto, Kalam, sans-serif;
+  font-weight: bold;
+}
+.controls svg,
+.controls svg * {
+  pointer-events: none;
+}
+.valencia-entry {
+  display: flex;
+  gap: 0.65em;
+  align-items: center;
+  pointer-events: auto;
+  color: #653444;
+  background: none;
+  border: 0;
+  rotate: -1deg;
+  padding: 0.23em 0.75em 0.28em 0.8em;
+  font-size: clamp(15px, 1.35vw, 26px);
+  margin: 0.3em 0 0;
+}
+.valencia-entry span {
+  font-size: 1.34em;
+  color: #a42c33;
+}
+.valencia-entry:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.booth-links {
+  position: absolute;
+  left: 4%;
+  bottom: 2.5%;
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+  font-size: clamp(14px, 1.13vw, 23px);
+  color: #fff4da;
+  text-shadow: 0 1px 3px #432338;
+}
+.booth-links button {
+  border: 0;
+  padding: 0;
+  background: none;
+  text-shadow: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.booth-links span:before {
+  content: "";
+  display: inline-block;
+  height: 0.48em;
+  width: 0.48em;
+  border-radius: 50%;
+  margin-right: 0.48em;
+  background: #ffe8b2;
+}
+html[data-offline-ready="true"] .booth-links span:before {
+  background: #ceffcb;
+}
+.notes-page {
+  height: 100dvh;
+  width: 100vw;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: url("/art/street-mac.webp") center bottom/cover;
+  color: #2c494c;
+}
+.notes-page:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #69301233;
+}
+.notes-page .home-word {
+  position: absolute;
+  top: 4%;
+  left: 4%;
+  color: #253651;
+}
+.note-paper {
+  width: min(86vw, 86vh);
+  aspect-ratio: 1.16;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  rotate: -2.5deg;
+  color: #473134;
+  padding: 4%;
+  position: relative;
+  text-align: center;
+  background: linear-gradient(#ffe582 12%, #fff0a3 12.4%, #fff1af 80%, #ffdf7e);
+  box-shadow: 0.7vh 1vh 2vh #6a351e52;
+  border-radius: 1px 0 4% 6px;
+}
+.note-paper:before {
+  content: "";
+  position: absolute;
+  width: 30%;
+  height: 8%;
+  background: #ffeeccbf;
+  top: -3.75%;
+  rotate: 6deg;
+  clip-path: polygon(
+    1% 0,
+    99% 0,
+    98% 17%,
+    100% 41%,
+    98% 56%,
+    100% 95%,
+    0 100%,
+    2% 76%,
+    0 58%,
+    2% 39%,
+    0 14%
+  );
+}
+.note-paper p {
+  font-family: Noto, sans-serif;
+  font-size: min(3.4vw, 3.4vh);
+  font-weight: bold;
+  margin: 3% 0;
+}
+.note-paper h1 {
+  font-size: min(5.5vw, 5.5vh);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  margin: 2% auto;
+  max-width: 96%;
+}
+.note-paper .note-invite {
+  font-size: min(2.7vw, 2.7vh);
+  line-height: 1.65;
+}
+.note-invite span {
+  font-family: Kalam, sans-serif;
+}
+.note-sketches {
+  width: 83%;
+  color: #b94b32;
+  margin: 4% 0;
+}
+@media (min-aspect-ratio: 19/10) {
+  .opening {
+    top: 6%;
+  }
+  .opening h1 {
+    font-size: 12.8vh;
+  }
+  .opening > p {
+    font-size: 4vh;
+    margin-bottom: 1vh;
+  }
+  .game-choices .paper-button,
+  .valencia-entry {
+    margin-top: 0;
+    font-size: 2.25vh;
+  }
+  .opening .game-choices .paper-button {
+    min-height: 0;
+    padding-top: 1.35vh;
+    padding-bottom: 1.35vh;
+  }
+}
+.scoreboard,
+.street-actions {
+  pointer-events: none;
+}
+.street-actions button {
+  pointer-events: auto;
+}
+.street-actions p {
+  margin-right: auto;
+}
+.street-actions .undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-shadow: 0 1px 2px #432338;
+  padding: 5px;
+  font-size: clamp(16px, 1.5vw, 21px);
+  flex-shrink: 0;
+}
+.street-actions .undo svg {
+  transform: scaleX(-1);
+}
+.sun-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sun-count img {
+  height: 1.62em;
+  vertical-align: middle;
+}
+.arcade .clock-line {
+  height: 6px;
+  margin-top: 6px;
+}
+.arcade .target-ground {
+  transition: none;
+}
+.arcade .next-target text {
+  paint-order: stroke fill;
+  stroke-width: 7px;
+  stroke: #ffefd0;
+  fill: #763220;
+  font-size: 31px;
+}
+.arcade .next-target path {
+  stroke: #994733;
+  stroke-width: 6px;
+}
+.arcade .next-target {
+  animation: next-pulse 0.38s ease infinite alternate;
+}
+.arcade .roof.settled .roof-image {
+  animation: catch-dip 0.34s ease-out;
+}
+@keyframes catch-dip {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  26% {
+    translate: 0 12px;
+  }
+  63% {
+    translate: 0 -5px;
+  }
+}
+@keyframes point-at-gap {
+  to {
+    translate: 0 8px;
+  }
+}
+.gap-marker path {
+  animation: point-at-gap 0.54s ease-in-out infinite alternate;
+}
+@media (max-height: 780px) {
+  .street-actions {
+    bottom: 1%;
+    min-height: 35px;
+  }
+  .street-actions .paper-button {
+    min-height: 38px;
+    padding: 8px 25px;
+  }
+  .street-actions > p {
+    font-size: 16px;
+    max-width: 55%;
+  }
+  .scoreboard strong {
+    font-size: 37px;
+  }
+  .arcade .scoreboard > span {
+    font-size: 16px;
   }
 }

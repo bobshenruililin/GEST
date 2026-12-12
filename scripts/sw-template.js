@@ -30,11 +30,20 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin)
     return;
-  if (event.request.mode === "navigate") {
+  if (
+    event.request.mode === "navigate" &&
+    ["/", "/valencia", "/shade", "/sun", "/notes"].includes(
+      url.pathname.replace(/\/$/, "") || "/",
+    )
+  ) {
     event.respondWith(
-      fetch(event.request).catch(() =>
-        caches.open(CACHE).then((cache) => cache.match("/")),
-      ),
+      caches
+        .open(CACHE)
+        .then(
+          async (cache) =>
+            (await cache.match("/", { ignoreVary: true })) ||
+            fetch(event.request),
+        ),
     );
   } else if (paths.has(url.pathname)) {
     // These are public, immutable-in-this-release game assets. Vite's Origin

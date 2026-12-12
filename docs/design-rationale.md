@@ -1,4 +1,4 @@
-# Why these two games
+# Why these three games
 
 This project grew from Bob's GEST reflection and the Climate & Health Action Lab: a hospital count cannot tell us who can reach shade. The booth needs an inviting action before an explanation. The poster and speech are final and are outside this build's scope.
 
@@ -22,7 +22,7 @@ The prior handover also discussed Suika Game and Overcooked. Those remain useful
 
 1. Three roofs and a short queue establish one action: slide a roof and watch the shade.
 2. Roofs are solid. They gently push one another and stop at the street edge. A pickup lift, settling bounce, contact marks and optional sound make movement tangible.
-3. Granny Chan arrives with a seat. Then the sun changes angle, the queue spreads, and the player adapts the same pieces through six situations.
+3. Granny Chan arrives with a seat. Then the sun changes angle and the queue spreads. The fourth and fifth puzzles ask players to keep the striped crossing clear while rearranging the shade. A single undo restores the entire previous layout even when multiple roofs moved.
 4. An arrangement can pass now and fail later. The final 12-second afternoon test makes that limitation visible, and a failed test invites a change and another try.
 5. The ending offers seating, time of day and access as practical things to investigate. Each answer gives a useful next step.
 
@@ -32,7 +32,7 @@ Five neighbours can step up to 90 scene units into nearby shade. Personal waitin
 
 ## The Sun Has an Attitude: “One more go”
 
-One awning, six neighbours, 135 seconds. Only the current pair contributes to the score. A dotted cue appears 0.9 seconds before a switch. Waves run at 4.5, 3.4 and 2.6 seconds per target; the later waves also change the light angle. Three-second recovery breaks start at 45 and 90 seconds. Spectators can call out the next patch.
+One awning, six neighbours, 135 seconds. Only the current pair contributes to the score. At 71% of each beat, the little sun reaches roof height. If the awning intercepts it, a burst of stars marks the contact. The dotted cue then shows the next pair. Waves have 15, 20 and 28 targets at 3, 2.1 and 1.5 seconds each, respectively. The later waves also change the light angle. Three-second recovery breaks start at 45 and 90 seconds. Spectators can call out the next patch.
 
 The awning follows the pointer directly. Light terminates at the blocking roof, shaded neighbours respond, and the sun changes expression. Catching successive beams earns a short handwritten “in a row” reaction; there is no extra point multiplier. Missing a catch simply starts a new run when the next one lands.
 
@@ -42,11 +42,17 @@ The score counts covered **person-seconds** among the active pair and reports a 
 
 The final question follows from the frantic action: what if shade stayed where people wait, instead of somebody constantly moving it?
 
+## ¡Olé, Calor!
+
+A gold belt from Valencia inspired the cape dancer. The optional story relates a conversation about food without assuming why the food was unavailable. In the plaza the player guides a fictional heat spirit into fountain spray. Each splash helps orange trees grow. A successful run ends with rain. These are playful rewards, with no claim about the effect of any real intervention.
+
+The first pass waits twice, once for the player to line up and again for the sweep. After that, the spirit accelerates across three rounds of 8, 10 and 12 passes. Sidesteps challenge players to watch where it actually goes. A miss widens the next timing window. Accurate timing awards extra points, and streak bonuses cap at five extra steps. Spectators can call out the next direction or the instant to sweep.
+
 ## Presentation and audience
 
-Bob's latest direction is **Mac only, full-window, hand-drawn**. The phone layout was removed. The painting uses extra sky and bottom-anchored cropping so ordinary Mac window ratios keep the street and characters in proportion without letterboxing. Whole PNG assets, simple hand-lettered instructions and drawn feedback carry the experience.
+Bob's latest direction is **Mac only, full-window, hand-drawn**. The phone layout was removed. The painting uses extra sky and bottom-anchored cropping so ordinary Mac window ratios keep the street and characters in proportion without letterboxing. Whole illustrations, simple hand-lettered instructions and drawn feedback carry the experience.
 
-Broad appeal is a design goal, not a claim about gender. There is a calm spatial mode, a timing mode, room for spectator advice, and an easy handoff between players. The research does not guarantee this particular game will be enjoyable; the booth is where we learn that.
+Broad appeal is a design goal, not a claim about gender. The three games offer different ways to join in, from a calm spatial puzzle to a timed cape sweep. The separate iPad view invites visitors to leave a drawing or suggestion on a real sticky note. The research does not guarantee this particular game will be enjoyable; the booth is where we learn that.
 
 ## Decisions deliberately avoided
 

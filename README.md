@@ -1,19 +1,24 @@
-# GEST · Shade Shift
+# Shade Shift · Hong Kong & Valencia
 
-Two illustrated games for Bob Shen Ruililin's GreenTech Youth Learning Lab booth, built around the question he brought home from GEST in Valencia: **who can actually reach shade?**
+Three illustrated games for the GreenTech Youth Learning Lab. A visitor can take the cape in Valencia, catch the sun in Hong Kong, or move the shade to someone who needs it.
 
-**[Play on your Mac](https://gest-shade-shift.vercel.app)**
+**[Play on the Mac](https://gest-shade-shift.vercel.app/)** · **[Download all three for offline use](https://gest-shade-shift.vercel.app/play-offline.html)** · **[Show the sticky-note question on the iPad](https://gest-shade-shift.vercel.app/notes)**
 
-![The painted Mac game scene](docs/screenshots/mac-home.png)
+![A dancer and heat spirit in the painted plaza](docs/screenshots/valencia.png)
 
-Designed for a **Mac, with a trackpad, mouse or keyboard**. The painted street fills the window; there is no phone layout or framed game card.
+- [¡Olé, Calor!](https://gest-shade-shift.vercel.app/valencia) Move the red cape to the blue tile and click on the flash. Thirty passes, three rhythms and a few sidesteps. Good timing calls up a fountain and helps the orange trees grow. The gold belt opens a story from Valencia.
+- [Build a shady street](https://gest-shade-shift.vercel.app/shade) Slide three roofs through six untimed puzzles. Neighbours move at different speeds, Granny stays seated, and the crossing needs a gap. Test the finished design across a moving afternoon.
+- [The Sun Has an Attitude](https://gest-shade-shift.vercel.app/sun) Catch 63 little suns in 135 seconds. Keep the highlighted pair in shade between catches, too. Try to beat the last visitor’s streak.
 
-- **Shade Shift:** six untimed street puzzles. Slide three solid roofs and watch neighbours step into nearby shade at different speeds. Bring shade to Granny's seat and adapt as sunlight and the queue change. Finish by testing the design across a moving afternoon. Designed for a roughly 2–3 minute first play; experienced players can finish sooner.
-- **The Sun Has an Attitude:** 135 seconds, three increasingly quick waves, two recovery breaks. Catch the signalled sunlight with an awning. Consecutive catches, the sun's reactions and a local best score encourage another go.
+![The painted Hong Kong street](docs/screenshots/mac-home.png)
 
-Hand-painted source art, handwritten English, Traditional Chinese, optional sound, instant reset and offline play after the production app has loaded. No account, analytics or backend.
+## At the booth
 
-## Run on your Mac
+Download **Shade-Shift.html** once. Open that file in a current desktop browser to play without Wi-Fi. It contains the game code, illustrations and fonts. The website also saves an offline copy in the browser. Wait for **Ready offline** on the game menu before disconnecting. Valencia requires WebGL 2. The Hong Kong games use SVG.
+
+Use a Mac with a mouse, trackpad or keyboard. The controls include English and 繁體中文, optional sound, pause, restart and full screen. Scores stay on the device. See the [booth guide](docs/booth-run.md).
+
+## Run from source
 
 Use Node 22.12 or newer.
 
@@ -22,40 +27,26 @@ npm ci
 npm run dev
 ```
 
-For the booth, use the deployed site or the production build:
+For a production copy, run these commands and keep the preview terminal open.
 
 ```sh
 npm run build
 npm run preview -- --port 3001
 ```
 
-Keep that terminal running if serving locally. Open the page once while online and let the street load; then test a reload with Wi-Fi off. Full screen is available from the top-right control. `Escape` pauses. `Tab` selects a roof; arrow keys move it, and `Shift` + arrow moves farther.
-
-## Verify
+Run the checks from another terminal. Playwright uses a local Chromium, or install one with `npx playwright install chromium`.
 
 ```sh
 npm test
 npm run test:e2e
-node scripts/check-offline.mjs
+npm run test:offline
 ```
-
-Browser tests use a locally installed Chromium when available. On a Mac, install the test browser with `npx playwright install chromium`, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a browser executable. The offline check expects the production preview on port 3001; set `BASE_URL` to check another URL.
-
-Unit tests exercise coverage, physical pushing, all six puzzle solutions, warnings, rest periods and scoring. Browser tests play both games to completion, check a failed afternoon test and retry, and exercise pause, keyboard input, language switching, direct manipulation and Mac window sizes. These are implementation checks; audience enjoyment still needs observation at the booth.
 
 ## Project map
 
-- `src/rules.ts`: progression, solid-roof movement and arcade scoring.
-- `src/crowd.ts`, `src/useCrowd.ts`: local shade seeking, personal space, individual speeds and distance-driven walk cycles. Rendered positions and scored positions are shared.
-- `src/World.tsx`: calibrated scene, sunlight, shadows and character reactions.
-- `src/App.tsx`: game state, direct manipulation, timing and replay.
-- `src/art.tsx`: standing characters, four-pose walk cycles and small drawn control icons.
-- `src/asset-bounds.json`: measured transparent bounds for each whole object asset.
-- `src/audio.ts`: optional synthesized sounds.
-- `public/art/`: production artwork; `assets/archive/` preserves earlier unused art.
-- `scripts/refresh-fonts.py`: rebuild and verify the Chinese font subsets when copy changes.
-- `docs/design-rationale.md`: references and the reasoning behind the mechanics.
-- `docs/rebuild-plan.md`: the visual and interaction contracts from Bob's review.
-- `docs/booth-run.md`: practical booth setup.
-
-Vercel uses the Vite preset, `npm run build`, and `dist`. The existing Two Coastlines atlas remains a separate project.
+- `src/plaza/` holds the game clock, Three.js figures, cloth, pigment shader, mosaic tiles and fountain effects.
+- `src/rules.ts`, `src/StreetPlay.tsx` and `src/World.tsx` handle the street, projected shade, solid roofs, crossings and collisions.
+- `src/crowd.ts` and `src/useCrowd.ts` drive shade seeking, personal space and distance-based walk cycles.
+- `assets/art/` contains the full-resolution PNG sources. The build packs WebP versions into `public/art/` at the original pixel dimensions.
+- `scripts/build-offline.mjs` generates the service worker and the self-contained HTML file in `dist/`. After changing Chinese copy, run `python scripts/refresh-fonts.py` to renew both local font subsets.
+- [Design rationale](docs/design-rationale.md) · [Artwork](docs/asset-provenance.md) · [Verification](docs/verification.md)

@@ -40,7 +40,7 @@ async function drag(page: Page, id: number, to: number) {
 test("all six puzzle situations, afternoon test and replay", async ({
   page,
 }) => {
-  test.setTimeout(120000);
+  test.setTimeout(180000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.clock.install();
@@ -48,7 +48,21 @@ test("all six puzzle situations, afternoon test and replay", async ({
   await page.getByRole("button", { name: "Build a shady street" }).click();
   for (let level = 0; level < 6; level++) {
     await page.clock.runFor(1250);
+    if (level === 3 || level === 4) {
+      await expect(page.locator(".crossing")).toHaveAttribute(
+        "data-clear",
+        "false",
+      );
+      await expect(
+        page.getByRole("button", { name: "See what changes" }),
+      ).toBeDisabled();
+    }
     for (let i = 0; i < 3; i++) await drag(page, i, SOLUTIONS[level][i]);
+    if (level === 3 || level === 4)
+      await expect(page.locator(".crossing")).toHaveAttribute(
+        "data-clear",
+        "true",
+      );
     const expected = level === 0 ? 3 : level === 1 ? 4 : 6;
     await expect(page.getByTestId("coverage")).toHaveText(
       `${expected} / ${expected}`,
@@ -96,7 +110,7 @@ test("all six puzzle situations, afternoon test and replay", async ({
 test("arcade has three waves, recovery beats, pause and a 135-second finish", async ({
   page,
 }) => {
-  test.setTimeout(120000);
+  test.setTimeout(180000);
   await page.clock.install();
   await page.goto("/");
   await page.getByRole("button", { name: /The Sun Has an Attitude/ }).click();
@@ -133,6 +147,8 @@ test("keyboard movement, modal focus and Chinese text", async ({ page }) => {
   await roof.focus();
   await page.keyboard.press("ArrowRight");
   await expect(roof).toHaveAttribute("data-x", "295");
+  await page.keyboard.press("Meta+z");
+  await expect(roof).toHaveAttribute("data-x", "280");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Tab");
@@ -235,4 +251,54 @@ test("walking uses distinct poses, stops on pause and leaves Granny seated", asy
   await expect(
     page.locator('.resident[data-person="5"] .walk-pose'),
   ).toHaveCount(0);
+});
+
+test("catch, miss, recover, and reset mid-wave", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-12T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-12-12T00:00:01Z"));
+  await page.goto("/sun");
+  await page.getByTestId("timer").waitFor();
+  await page.clock.runFor(2280);
+  await expect(page.getByTestId("caught")).toHaveText("1 / 63");
+  await expect(page.locator(".impact-bloom")).toHaveCount(1);
+  await page.keyboard.press("3");
+  await page.clock.runFor(3000);
+  await expect(page.locator(".sun-escape")).toHaveCount(1);
+  await expect(page.getByTestId("caught")).toHaveText("1 / 63");
+  await page.clock.runFor(3000);
+  await expect(page.getByTestId("caught")).toHaveText("2 / 63");
+  await page.getByRole("button", { name: "Start again" }).click();
+  await page.clock.runFor(320);
+  await expect(page.getByTestId("timer")).toHaveText("2:15");
+  await expect(page.getByTestId("caught")).toHaveText("0 / 63");
+});
+
+test("Valencia story, first real sweep with a mouse, pause and replay", async ({
+  page,
+}) => {
+  test.setTimeout(75000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/valencia");
+  await page.getByRole("button", { name: /gold belt/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("bullfighter");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Take the cape" }).click();
+  const area = page.locator(".plaza");
+  await page.mouse.move(255, 600);
+  await expect(area).toHaveAttribute("data-cue", "click", { timeout: 40000 });
+  await page.mouse.click(255, 600);
+  await expect(page.locator(".plaza-points strong")).toHaveText(/^(100|150)$/);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Keep playing" })
+    .click();
+  await page.getByRole("button", { name: "Start again" }).click();
+  await expect(page.locator(".plaza-points strong")).toHaveText("0");
+  await page.getByRole("button", { name: "Choose a game" }).click();
+  await expect(page.locator(".opening")).toBeVisible();
+  expect(errors).toEqual([]);
 });
