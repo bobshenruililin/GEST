@@ -3,7 +3,7 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "rewrites": [
-    { "source": "/(valencia|shade|sun|notes)", "destination": "/index.html" }
+    { "source": "/(valencia|shade|sun|notes|nine-suns|ole)", "destination": "/index.html" }
   ],
   "headers": [
     {

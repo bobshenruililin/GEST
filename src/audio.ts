@@ -66,7 +66,8 @@ export function plazaSound(cue: import("./plaza/game").Cue) {
     buffer.start();
   }
   const notes = {
-    approach: [165, 165, 220],
+    promotion: [523, 659, 784, 1046],
+    approach: [165, 220],
     click: [780, 1175],
     bravo: [587, 740, 880, 1175, 1480],
     splash: [493, 587, 740],
@@ -79,7 +80,7 @@ export function plazaSound(cue: import("./plaza/game").Cue) {
   notes.forEach((freq, i) => {
     const o = ac.createOscillator(),
       g = ac.createGain(),
-      time = ac.currentTime + i * (cue === "approach" ? 0.159 : 0.062);
+      time = ac.currentTime + i * (cue === "approach" ? 0.078 : 0.052);
     o.type = cue === "step" || cue === "approach" ? "triangle" : "sine";
     o.frequency.setValueAtTime(freq, time);
     if (cue === "step" || cue === "approach")

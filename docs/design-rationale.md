@@ -23,7 +23,7 @@ The prior handover also discussed Suika Game and Overcooked. Those remain useful
 1. Three roofs and a short queue establish one action: slide a roof and watch the shade.
 2. Roofs are solid. They gently push one another and stop at the street edge. A pickup lift, settling bounce, contact marks and optional sound make movement tangible.
 3. Granny Chan arrives with a seat. Then the sun changes angle and the queue spreads. The fourth and fifth puzzles ask players to keep the striped crossing clear while rearranging the shade. A single undo restores the entire previous layout even when multiple roofs moved.
-4. An arrangement can pass now and fail later. The final 12-second afternoon test makes that limitation visible, and a failed test invites a change and another try.
+4. An arrangement can pass now and fail later. The final four-second afternoon test makes that limitation visible, and a failed test invites a change and another try.
 5. The ending offers seating, time of day and access as practical things to investigate. Each answer gives a useful next step.
 
 The puzzle has no timer, lives or exploration penalty. The 2–3 minute first-play target is a playtest hypothesis, not an enforced delay. Multiple arrangements work. The environment is what the player changes; the seated neighbour is not presented as a burden.
@@ -32,13 +32,13 @@ Five neighbours can step up to 90 scene units into nearby shade. Personal waitin
 
 ## The Sun Has an Attitude: “One more go”
 
-One awning, six neighbours, 135 seconds. Only the current pair contributes to the score. At 71% of each beat, the little sun reaches roof height. If the awning intercepts it, a burst of stars marks the contact. The dotted cue then shows the next pair. Waves have 15, 20 and 28 targets at 3, 2.1 and 1.5 seconds each, respectively. The later waves also change the light angle. Three-second recovery breaks start at 45 and 90 seconds. Spectators can call out the next patch.
+The player has one awning and 45 seconds. Three 15-second waves have 15, 18 and 24 showers respectively. From the second wave onwards, light changes angle. The 302 suns fall in groups of two to nine. All suns in one shower are within reach of a single well-placed roof, with a separate landing time and impact position for each sun. The next pair gets a dotted cue while the current shower falls. Spectators can call out that next patch.
 
 The awning follows the pointer directly. Light terminates at the blocking roof, shaded neighbours respond, and the sun changes expression. Catching successive beams earns a short handwritten “in a row” reaction; there is no extra point multiplier. Missing a catch simply starts a new run when the next one lands.
 
 Moving light packets make the incoming beam readable. The comic bubble stays above the sun and briefly contracts when its words change. The same neighbour positions drive the illustration, beam targets and score, so movement never produces invisible catches.
 
-The score counts covered **person-seconds** among the active pair and reports a percentage. Rest time is excluded, so the maximum is 2 × (135 − 6) = 258 person-seconds. This is game coverage, not a measured temperature or health benefit. A local best score and the same target sequence make friend-to-friend replays comparable. No scores leave the device.
+The score counts covered **person-seconds** among the active pair and reports a percentage. The maximum is 2 × 45 = 90 person-seconds. This is game coverage, not a measured temperature or health benefit. A local best score and the same target sequence make friend-to-friend replays comparable. No scores leave the device.
 
 The final question follows from the frantic action: what if shade stayed where people wait, instead of somebody constantly moving it?
 
@@ -46,11 +46,11 @@ The final question follows from the frantic action: what if shade stayed where p
 
 A gold belt from Valencia inspired the cape dancer. The optional story relates a conversation about food without assuming why the food was unavailable. In the plaza the player guides a fictional heat spirit into fountain spray. Each splash helps orange trees grow. A successful run ends with rain. These are playful rewards, with no claim about the effect of any real intervention.
 
-The first pass waits twice, once for the player to line up and again for the sweep. After that, the spirit accelerates across three rounds of 8, 10 and 12 passes. Sidesteps challenge players to watch where it actually goes. A miss widens the next timing window. Accurate timing awards extra points, and streak bonuses cap at five extra steps. Spectators can call out the next direction or the instant to sweep.
+The first charge starts immediately and holds at contact until the first successful sweep. A tap on the flashing tile sends the dancer across the square. The game records the tap time and waits for physical contact before awarding points. After that, the spirit accelerates across three rounds of 8, 10 and 12 passes. Sidesteps challenge players to watch where it actually goes. The cape changes colour on hits 1, 3, 6, 10, 15 and 21. Each promotion accelerates the spirit and shortens the timing window. A single attempt per charge rewards timing. A miss widens the next timing window. Accurate timing awards extra points, and streak bonuses cap at five extra steps. Spectators can call out the next direction or the instant to sweep.
 
 ## Presentation and audience
 
-Bob's latest direction is **Mac only, full-window, hand-drawn**. The phone layout was removed. The painting uses extra sky and bottom-anchored cropping so ordinary Mac window ratios keep the street and characters in proportion without letterboxing. Whole illustrations, simple hand-lettered instructions and drawn feedback carry the experience.
+The booth uses an iPad with direct touch and a Mac with pointer or keyboard input. The painting uses extra sky and bottom-anchored cropping so ordinary Mac window ratios keep the street and characters in proportion without letterboxing. Whole illustrations, simple hand-lettered instructions and drawn feedback carry the experience.
 
 Broad appeal is a design goal, not a claim about gender. The three games offer different ways to join in, from a calm spatial puzzle to a timed cape sweep. The separate iPad view invites visitors to leave a drawing or suggestion on a real sticky note. The research does not guarantee this particular game will be enjoyable; the booth is where we learn that.
 

@@ -330,3 +330,111 @@
     display: none;
   }
 }
+.plaza .plaza-call.tap h1,
+.plaza .plaza-call.rush h1 {
+  color: #b4202b;
+  --rim: 0.14em;
+}
+.plaza .plaza-call h1 {
+  animation-duration: 0.13s;
+}
+@media (pointer: coarse) {
+  .plaza .round-label,
+  .plaza .plaza-points {
+    top: max(66px, 10%);
+  }
+  .plaza .plaza-start .paper-button {
+    font-size: clamp(21px, 3.4vh, 35px);
+    min-height: 48px;
+  }
+  .plaza .plaza-call h1 {
+    font-size: min(4.6vw, 7.2vh);
+  }
+  .plaza .plaza-call {
+    top: max(68px, 9.5%);
+    width: 58%;
+    left: 21%;
+  }
+  .plaza .billing {
+    top: 8%;
+  }
+  .plaza .plaza-result {
+    padding-top: 10vh;
+  }
+  .plaza .belt-story {
+    bottom: 4.8%;
+    min-height: 44px;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .plaza .billing {
+    top: 13%;
+    left: 5%;
+    width: 90%;
+  }
+  .plaza .billing h1 {
+    font-size: 14vw;
+  }
+  .plaza .billing p {
+    font-size: 4vw;
+  }
+  .plaza .round-label,
+  .plaza .plaza-points {
+    font-size: 3vw;
+  }
+  .plaza .plaza-call {
+    top: 19%;
+    width: 100%;
+    left: 0;
+  }
+  .plaza .plaza-call h1 {
+    font-size: 7.5vw;
+  }
+  .plaza .plaza-start {
+    bottom: 12%;
+    gap: 10px;
+  }
+  .plaza .plaza-start p,
+  .plaza .cape-tip {
+    font-size: clamp(19px, 2.8vw, 34px);
+  }
+  .plaza .cape-tip {
+    bottom: 10%;
+  }
+  .plaza .plaza-result h1 {
+    font-size: 8vw;
+  }
+  .plaza .plaza-result p {
+    font-size: 3.6vw;
+  }
+  .plaza .plaza-result .plaza-start {
+    bottom: 12%;
+  }
+}
+
+.fighter-level {
+  display: block;
+  color: #982934;
+  font-size: 1.08em;
+  animation: cue-in 0.32s ease-out;
+  transform-origin: left;
+}
+.plaza[data-level="7"] .fighter-level,
+.plaza .plaza-call.up h1 {
+  color: #773124;
+  -webkit-text-stroke: 0.15em #ffe683;
+}
+.plaza .plaza-call.up h1 {
+  animation-duration: 0.13s;
+}
+.plaza .round-label span {
+  font-size: 0.8em;
+}
+.plaza .plaza-call.award h1 {
+  font-size: min(5.3vw, 8vh);
+}
+@media (pointer: coarse) {
+  .plaza .plaza-call.award h1 {
+    font-size: min(5.1vw, 7.5vh);
+  }
+}

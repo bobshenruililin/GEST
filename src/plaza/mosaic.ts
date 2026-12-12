@@ -179,9 +179,10 @@ export function mosaic(scene: T.Scene) {
     }
     spray.instanceMatrix.needsUpdate = true;
     spray.instanceColor!.needsUpdate = true;
-    splash.visible = glint.visible = turning && g.age >= 0.14 && g.age < 1.23;
+    splash.visible = glint.visible =
+      turning && g.age >= 0.095 && g.age < g.returnTime;
     if (!splash.visible) return;
-    const age = g.age - 0.14;
+    const age = ((g.age - 0.095) / (g.returnTime - 0.095)) * 1.08;
     glint.position.set(x, 0.033, tileZ);
     glint.scale.setScalar(0.68 + age * 1.6);
     glint.material.opacity = g.success ? Math.max(0, 1 - age * 1.36) : 0;

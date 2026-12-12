@@ -80,21 +80,21 @@ test("all six puzzle situations, afternoon test and replay", async ({
   await drag(page, 0, 502);
   await expect(page.getByTestId("coverage")).toHaveText("6 / 6");
   await page.getByRole("button", { name: "Test the afternoon" }).click();
-  await page.clock.runFor(5000);
+  await page.clock.runFor(1600);
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await page.clock.runFor(2000);
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Keep playing" })
     .click();
-  await page.clock.runFor(7500);
+  await page.clock.runFor(2600);
   await expect(page.locator(".street-actions")).toContainText(
     "The sun found a gap",
   );
   await drag(page, 0, 390);
   await page.clock.runFor(1250);
   await page.getByRole("button", { name: "Test the afternoon" }).click();
-  await page.clock.runFor(12500);
+  await page.clock.runFor(4300);
   await expect(
     page.getByRole("heading", { name: "Room for everyone." }),
   ).toBeVisible();
@@ -107,14 +107,14 @@ test("all six puzzle situations, afternoon test and replay", async ({
   await expect(page.locator(".chapter")).toHaveText("1 / 6");
   expect(errors).toEqual([]);
 });
-test("arcade has three waves, recovery beats, pause and a 135-second finish", async ({
+test("arcade has nine simultaneous suns, three waves, pause and a 45-second finish", async ({
   page,
 }) => {
   test.setTimeout(180000);
   await page.clock.install();
   await page.goto("/");
   await page.getByRole("button", { name: /The Sun Has an Attitude/ }).click();
-  await expect(page.getByTestId("timer")).toHaveText("2:15");
+  await expect(page.getByTestId("timer")).toHaveText("0:45");
   await page.clock.runFor(1000);
   await expect(page.getByTestId("score")).not.toHaveText("0% in shade");
   await page.getByRole("button", { name: "Pause", exact: true }).click();
@@ -125,20 +125,19 @@ test("arcade has three waves, recovery beats, pause and a 135-second finish", as
     .getByRole("dialog")
     .getByRole("button", { name: "Keep playing" })
     .click();
-  await page.clock.runFor(45000);
+  await page.clock.runFor(14500);
   await expect(page.locator(".chapter")).toHaveText("WAVE 2 / 3");
-  await expect(page.locator(".mission p")).toContainText("breather");
-  await expect(page.locator(".sunlight-rays")).toHaveCount(0);
-  await expect(page.locator(".resident-status")).toHaveCount(0);
-  await page.clock.runFor(46000);
+  await expect(page.locator(".sunlight-rays")).toHaveCount(1);
+  await expect(page.locator(".resident-status")).toHaveCount(2);
+  await page.clock.runFor(15300);
   await expect(page.locator(".chapter")).toHaveText("WAVE 3 / 3");
   await page.screenshot({ path: "/tmp/shade-shift-qa/rebuild-arcade.png" });
-  await page.clock.runFor(44000);
+  await page.clock.runFor(14600);
   await expect(
     page.getByRole("heading", { name: "Nice shade work." }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Pass it to a friend" }).click();
-  await expect(page.getByTestId("timer")).toHaveText("2:15");
+  await expect(page.getByTestId("timer")).toHaveText("0:45");
 });
 test("keyboard movement, modal focus and Chinese text", async ({ page }) => {
   await page.goto("/");
@@ -258,19 +257,19 @@ test("catch, miss, recover, and reset mid-wave", async ({ page }) => {
   await page.clock.pauseAt(new Date("2026-12-12T00:00:01Z"));
   await page.goto("/sun");
   await page.getByTestId("timer").waitFor();
-  await page.clock.runFor(2280);
-  await expect(page.getByTestId("caught")).toHaveText("1 / 63");
-  await expect(page.locator(".impact-bloom")).toHaveCount(1);
+  await page.clock.runFor(944);
+  await expect(page.getByTestId("caught")).toHaveText("2 / 302");
+  await expect(page.locator(".impact-bloom")).toHaveCount(2);
   await page.keyboard.press("3");
-  await page.clock.runFor(3000);
-  await expect(page.locator(".sun-escape")).toHaveCount(1);
-  await expect(page.getByTestId("caught")).toHaveText("1 / 63");
-  await page.clock.runFor(3000);
-  await expect(page.getByTestId("caught")).toHaveText("2 / 63");
+  await page.clock.runFor(1000);
+  await expect(page.locator(".sun-escape")).toHaveCount(3);
+  await expect(page.getByTestId("caught")).toHaveText("2 / 302");
+  await page.clock.runFor(1000);
+  await expect(page.getByTestId("caught")).toHaveText("4 / 302");
   await page.getByRole("button", { name: "Start again" }).click();
   await page.clock.runFor(320);
-  await expect(page.getByTestId("timer")).toHaveText("2:15");
-  await expect(page.getByTestId("caught")).toHaveText("0 / 63");
+  await expect(page.getByTestId("timer")).toHaveText("0:45");
+  await expect(page.getByTestId("caught")).toHaveText("0 / 302");
 });
 
 test("Valencia story, first real sweep with a mouse, pause and replay", async ({
@@ -301,4 +300,54 @@ test("Valencia story, first real sweep with a mouse, pause and replay", async ({
   await page.getByRole("button", { name: "Choose a game" }).click();
   await expect(page.locator(".opening")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test.describe("iPad touch controls", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 1024, height: 740 },
+  });
+  test("tap a column to catch all nine, rotate and keep the full street", async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date("2026-12-12T00:00:00Z") });
+    await page.clock.pauseAt(new Date("2026-12-12T00:00:01Z"));
+    await page.goto("/nine-suns");
+    await page.getByTestId("timer").waitFor();
+    await page.clock.runFor(6200);
+    await page.touchscreen.tap(890, 610);
+    await page.clock.runFor(200);
+    await expect(page.locator(".sun-flight")).toHaveCount(9);
+    const before = Number(
+      (await page.getByTestId("caught").innerText()).split(" ")[0],
+    );
+    await page.touchscreen.tap(225, 555);
+    await page.clock.runFor(560);
+    const after = Number(
+      (await page.getByTestId("caught").innerText()).split(" ")[0],
+    );
+    expect(after - before).toBe(9);
+    await page.setViewportSize({ width: 820, height: 1100 });
+    await page.clock.runFor(120);
+    for (const id of [0, 5]) {
+      const person = await page
+        .locator('.resident[data-person="' + id + '"] > ellipse:first-child')
+        .boundingBox();
+      expect(person!.x).toBeGreaterThan(0);
+      expect(person!.x + person!.width).toBeLessThan(820);
+    }
+  });
+  test("the first charge needs no hover and just one tap", async ({ page }) => {
+    await page.goto("/ole");
+    await page.getByRole("button", { name: "Take the cape" }).tap();
+    await expect(page.locator(".plaza")).toHaveAttribute("data-cue", "tap", {
+      timeout: 18000,
+    });
+    await page.touchscreen.tap(222, 575);
+    await expect(page.locator(".plaza-points strong")).toHaveText(
+      /^(100|150)$/,
+      { timeout: 9000 },
+    );
+  });
 });

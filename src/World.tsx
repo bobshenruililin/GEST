@@ -112,6 +112,7 @@ export function WorldLayers({
   offset,
   sunX = 1450,
   skyTop = 20,
+  extraSky = 0,
   skyScale = 1,
   quip = "Oh, you want shade?",
   showRays = true,
@@ -127,6 +128,7 @@ export function WorldLayers({
   offset: number;
   sunX?: number;
   skyTop?: number;
+  extraSky?: number;
   skyScale?: number;
   quip?: string;
   showRays?: boolean;
@@ -182,6 +184,17 @@ export function WorldLayers({
           ))}
         </mask>
       </defs>
+      {/* Extend only the sky for upright tablets. Never crop either end of the queue. */}
+      {Array.from({ length: Math.ceil(extraSky / 265) }, (_, index) => (
+        <g
+          key={index}
+          transform={`translate(0 ${-235 - 265 * index - (index % 2 ? 275 : 0)}) scale(1 ${index % 2 ? 1 : -1})`}
+        >
+          <svg width="1920" height="275" overflow="hidden">
+            <image href={art("street-mac")} width="1920" height="1320" />
+          </svg>
+        </g>
+      ))}
       <image href={art("street-mac")} y="-240" width="1920" height="1320" />
       {showRays && (
         <g className="sunlight-rays" pointerEvents="none">

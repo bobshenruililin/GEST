@@ -73,7 +73,7 @@ async function check(file) {
   await home();
   await page.getByRole("button", { name: "The Sun Has an Attitude" }).click();
   await page.getByTestId("timer").waitFor();
-  await page.locator(".sun-flight").waitFor();
+  await page.locator(".sun-flight").first().waitFor();
   await home();
   await page.getByRole("button", { name: /Calor/ }).click();
   await page.getByRole("button", { name: "Take the cape" }).click();

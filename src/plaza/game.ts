@@ -10,9 +10,12 @@ export const ease = (x: number) => {
   const t = clamp(x);
   return t * t * (3 - 2 * t);
 };
-export type Grade = "perfect" | "cool" | "wide" | "late";
+export type Grade = "perfect" | "cool" | "wide" | "late" | "early";
+export const PROMOTIONS = [0, 1, 3, 6, 10, 15, 21];
+const TEMPO = [1, 1.16, 1.29, 1.42, 1.57, 1.73, 1.9];
 export type Phase = "intro" | "lineup" | "charge" | "turn" | "break" | "finish";
 export type Cue =
+  | "promotion"
   | "approach"
   | "click"
   | "splash"
@@ -38,7 +41,7 @@ export function generatePattern(random = Math.random) {
   }
   return series;
 }
-export const bestKey = "valencia-cape-v1";
+export const bestKey = "valencia-cape-rush";
 export function readPersonalBest() {
   try {
     return Math.max(0, Number(localStorage.getItem(bestKey)) || 0);
@@ -71,6 +74,43 @@ export class PlazaGame {
   departingX = 0;
   departingZ = 0;
   private pattern = generatePattern();
+  fault: "early" | "wide" | null = null;
+  get level() {
+    return PROMOTIONS.filter((n) => this.splashes >= n).length;
+  }
+  get leveled() {
+    return (
+      this.phase === "turn" &&
+      this.success &&
+      PROMOTIONS.includes(this.splashes)
+    );
+  }
+  get speed() {
+    return TEMPO[this.level - 1];
+  }
+  get precision() {
+    return 0.125 / this.speed;
+  }
+  get boost() {
+    return this.level === PROMOTIONS.length;
+  }
+  get wait() {
+    return this.travel - this.early;
+  }
+
+  // A press can arrive before the dancer's feet. Keep the press time, and still
+  // require the actual cape to reach the spirit before triggering the fountain.
+  private tapTime: number | null = null;
+  get dashing() {
+    return this.tapTime !== null;
+  }
+  get rush() {
+    return (
+      !this.training &&
+      !this.feint &&
+      [3, 6, 9, 14, 17, 19, 23, 27, 29].includes(this.pass)
+    );
+  }
   constructor(public cue: (kind: Cue) => void = () => {}) {}
   get round() {
     return passRound(this.pass);
@@ -79,7 +119,7 @@ export class PlazaGame {
     return this.pattern[this.pass];
   }
   get assist() {
-    return Math.min(this.misses, 3) * 0.065;
+    return Math.min(this.misses, 3) * 0.029;
   }
   get training() {
     return this.pass === 0;
@@ -91,24 +131,34 @@ export class PlazaGame {
     );
   }
   get lineup() {
-    return [1.78, 1.37, 1.07][this.round] + (this.feint ? 0.32 : 0);
+    return (
+      (this.rush
+        ? 0.14
+        : [0.31, 0.26, 0.22][this.round] + (this.feint ? 0.29 : 0)) / this.speed
+    );
   }
   get travel() {
     return (
-      [1.69, 1.39, 1.13][this.round] + [0, 0.11, -0.12, 0.17][this.pass % 4]
+      ([0.67, 0.605, 0.53][this.round] +
+        [0, 0.065, -0.045, 0.085][this.pass % 4] -
+        (this.rush ? 0.085 : 0)) /
+      this.speed
     );
   }
   get early() {
-    return [0.46, 0.36, 0.29][this.round] + this.assist;
+    return Math.min(
+      this.travel * 0.54,
+      [0.27, 0.225, 0.185][this.round] / this.speed + this.assist * 0.6,
+    );
   }
   get late() {
-    return [0.38, 0.33, 0.28][this.round] + this.assist;
+    return [0.3, 0.26, 0.235][this.round] / this.speed + this.assist;
   }
   get aligned() {
     return Math.abs(this.hero - this.target) < 0.23;
   }
   get ready() {
-    return this.phase === "charge" && this.age >= this.travel - this.early;
+    return !this.fault && this.phase === "charge" && this.age >= this.wait;
   }
   get ring() {
     return this.phase === "charge"
@@ -151,17 +201,17 @@ export class PlazaGame {
     }
     if (this.phase === "turn") {
       const t = this.age;
-      const leap = clamp((t - 0.17) / (this.returnTime - 0.17));
+      const leap = clamp((t - 0.105) / (this.returnTime - 0.105));
       const curl = Math.sin(leap * Math.PI);
       const side = this.target === 1 ? -1 : 1;
       return {
         x:
           this.departingX +
-          (dest - this.departingX) * ease(t / 0.18) +
+          (dest - this.departingX) * ease(t / 0.11) +
           side * curl * 2.35,
         z:
           this.departingZ +
-          (contactZ - this.departingZ) * ease(t / 0.18) -
+          (contactZ - this.departingZ) * ease(t / 0.11) -
           ease(leap) * (contactZ - back),
       };
     }
@@ -171,7 +221,7 @@ export class PlazaGame {
       return {
         x:
           this.entryX +
-          (first - this.entryX) * ease(k / 0.42) +
+          (first - this.entryX) * ease(k / (this.feint ? 0.42 : 0.94)) +
           (dest - first) * ease((k - 0.44) / 0.37),
         z: back - Math.sin(k * Math.PI) * 0.62,
       };
@@ -179,12 +229,13 @@ export class PlazaGame {
     return { x: this.entryX, z: back };
   }
   get returnTime() {
-    return [1.76, 1.54, 1.33][this.round];
+    return Math.max(0.335, [0.635, 0.57, 0.53][this.round] / this.speed);
   }
   private transition(next: Phase) {
     this.phase = next;
     this.age = 0;
     this.lastEarly = false;
+    this.fault = null;
   }
   start() {
     const previousBest = this.best;
@@ -202,6 +253,40 @@ export class PlazaGame {
       this.cue("step");
     }
   }
+  private whiff(wide: boolean) {
+    // A charge accepts one committed sweep. Practice is the only free retry.
+    if (!this.training && this.phase === "charge")
+      this.fault = wide ? "wide" : "early";
+    this.lastEarly = true;
+    this.sweepAgo = 0;
+    this.cue("whoosh");
+  }
+  tap(position: number) {
+    if (
+      this.paused ||
+      this.phase === "intro" ||
+      this.phase === "finish" ||
+      this.dashing
+    )
+      return;
+    this.steer(position);
+    if (this.phase !== "charge" || this.fault) return;
+    if (
+      this.destination !== this.target ||
+      this.age < this.wait - 0.065 / this.speed
+    ) {
+      this.whiff(this.destination !== this.target);
+      return;
+    }
+    this.tapTime = this.age;
+    if (this.ready && this.aligned) this.finishTap();
+  }
+  private finishTap() {
+    const perfect = Math.abs(this.tapTime! - this.travel) < this.precision;
+    this.tapTime = null;
+    this.sweepAgo = 0;
+    this.resolve(perfect ? "perfect" : "cool");
+  }
   sweep() {
     if (
       this.paused ||
@@ -209,16 +294,17 @@ export class PlazaGame {
       this.phase === "finish" ||
       this.phase === "break" ||
       this.phase === "turn" ||
-      this.sweepAgo < 0.44
+      this.dashing ||
+      this.fault ||
+      (this.sweepAgo < 0.14 && !this.ready)
     )
       return;
     this.sweepAgo = 0;
     if (!this.ready || !this.aligned) {
-      this.lastEarly = true;
-      this.cue("whoosh");
+      this.whiff(!this.aligned);
       return;
     }
-    const perfect = Math.abs(this.age - this.travel) < 0.135;
+    const perfect = Math.abs(this.age - this.travel) < this.precision;
     this.resolve(perfect ? "perfect" : "cool");
   }
   private resolve(grade: Grade) {
@@ -249,27 +335,31 @@ export class PlazaGame {
     this.age += dt;
     this.sweepAgo += dt;
     if (this.phase === "intro" || this.phase === "finish") return;
-    const lock = this.phase === "turn" && this.age < 0.53 && this.success;
+    const lock = this.phase === "turn" && this.age < 0.18 && this.success;
+    const reach = dt * (this.dashing ? 17 : 10) * Math.sqrt(this.speed);
     const step = clamp(
-      (lock ? this.target : this.destination) - this.hero,
-      -dt * 5.6,
-      dt * 5.6,
+      (lock || this.dashing ? this.target : this.destination) - this.hero,
+      -reach,
+      reach,
     );
     this.hero += step;
     this.velocity += (step / dt - this.velocity) * Math.min(1, dt * 19);
     this.stride += Math.abs(step) * 10.4;
     if (this.phase === "lineup") {
       if (this.age >= this.lineup) {
-        if (this.training && !this.aligned) {
-          this.age = this.lineup;
-          return;
-        }
         this.transition("charge");
         this.cue("approach");
       }
     } else if (this.phase === "charge") {
-      if (this.ready && this.age - dt < this.travel - this.early)
-        this.cue("click");
+      if (this.fault) {
+        if (this.age >= this.travel) this.resolve(this.fault);
+        return;
+      }
+      if (this.ready && this.age - dt < this.wait) this.cue("click");
+      if (this.dashing) {
+        if (this.ready && this.aligned) this.finishTap();
+        return;
+      }
       if (this.training) {
         this.age = Math.min(this.age, this.travel);
         return;
@@ -277,12 +367,14 @@ export class PlazaGame {
       if (this.age > this.travel + this.late)
         this.resolve(this.aligned ? "late" : "wide");
     } else if (this.phase === "turn") {
-      if (this.age >= 0.16 && this.age - dt < 0.16)
+      if (this.age >= 0.105 && this.age - dt < 0.105)
         this.cue(
           this.success
-            ? this.grade === "perfect"
-              ? "bravo"
-              : "splash"
+            ? this.leveled
+              ? "promotion"
+              : this.grade === "perfect"
+                ? "bravo"
+                : "splash"
             : "miss",
         );
       if (this.age >= this.returnTime) {
@@ -305,7 +397,7 @@ export class PlazaGame {
           this.cue("round");
         } else this.transition("lineup");
       }
-    } else if (this.phase === "break" && this.age >= 2.55)
+    } else if (this.phase === "break" && this.age >= 0.31)
       this.transition("lineup");
   }
 }

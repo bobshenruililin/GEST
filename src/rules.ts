@@ -1,6 +1,8 @@
 import { coveredByRoof } from "./World";
 import type { Neighbour, Roof } from "./World";
-export const GAME_SECONDS = 135;
+export const WAVE_SECONDS = 15;
+export const GAME_SECONDS = WAVE_SECONDS * 3;
+export const AFTERNOON = 4;
 export type Level = {
   en: string;
   zh: string;
@@ -58,8 +60,8 @@ export const LEVELS: Level[] = [
   {
     en: "Will it last?",
     zh: "過一陣，仲有冇陰涼？",
-    noteEn: "Place the roofs, then watch a whole afternoon in 12 seconds.",
-    noteZh: "放好帳篷，再用 12 秒睇一個下午嘅影子。",
+    noteEn: "Place the roofs, then watch a whole afternoon in 4 seconds.",
+    noteZh: "放好帳篷，再用 4 秒睇一個下午嘅影子。",
     offset: 0,
     people: crowd([330, 450, 830, 940, 1370, 1490]),
   },
@@ -119,9 +121,47 @@ export const getCoverage = (
   offset: number,
 ) => people.map((p) => coveredByRoof(p.x, roofs, offset));
 const SEQUENCE = [0, 1, 2, 0, 2, 1, 0, 1, 2, 1, 0, 2, 1, 2, 0, 1, 2];
-const SHOTS = [15, 20, 28];
-export const TOTAL_SHOTS = SHOTS.reduce((n, v) => n + v, 0);
-export const IMPACT = 0.71;
+// Every shower has a shared destination, but each sun crosses the roof independently.
+// The next pair is signalled before the final row lands. No two pairs need one roof at once.
+const SHOWERS = [
+  [2, 3, 2, 4, 3, 5, 9, 3, 4, 3, 5, 2, 4, 5, 9],
+  [3, 4, 5, 3, 6, 9, 4, 5, 3, 6, 4, 9, 5, 3, 4, 6, 5, 9],
+  [4, 5, 6, 9, 3, 6, 5, 9, 4, 6, 5, 9, 6, 4, 6, 9, 5, 6, 5, 9, 6, 4, 6, 9],
+];
+export type SunDrop = { id: number; dx: number; start: number; impact: number };
+function formation(size: number, first: number, beat: number) {
+  // Stagger the rows in a fan. These same x offsets drive the illustration and collision.
+  const drops: SunDrop[] = [];
+  const rows = Math.ceil(size / 3);
+  for (let row = 0; row < rows; row++) {
+    const columns = Math.ceil((size - drops.length) / (rows - row));
+    for (let c = 0; c < columns; c++) {
+      const side = c - (columns - 1) / 2;
+      const dx = side * 114 + (rows > 1 ? (row % 2 === 0 ? -19 : 19) : 0);
+      const impact =
+        0.88 - (rows - 1 - row) * 0.145 + side * (beat % 2 ? 0.026 : -0.026);
+      drops.push({ id: first + drops.length, dx, start: row * 0.145, impact });
+    }
+  }
+  return drops;
+}
+const scheduled = SHOWERS.flatMap((sizes, wave) =>
+  sizes.map((size, index) => ({ size, wave, index })),
+);
+export const TOTAL_SHOTS = scheduled.reduce((n, v) => n + v.size, 0);
+export const VOLLEYS = scheduled.map(({ size, index, wave }, beat) => {
+  const first = scheduled.slice(0, beat).reduce((n, v) => n + v.size, 0);
+  const period = WAVE_SECONDS / SHOWERS[wave].length;
+  const group = SEQUENCE[beat % SEQUENCE.length];
+  return {
+    wave,
+    beat,
+    group,
+    period,
+    start: wave * WAVE_SECONDS + index * period,
+    drops: formation(size, first, beat),
+  };
+});
 export function aimFor(people: Neighbour[], group: number, offset: number) {
   return (people[group * 2].x + people[group * 2 + 1].x) / 2 - offset;
 }
@@ -130,8 +170,9 @@ export function sunLands(
   group: number,
   roof: Roof,
   offset: number,
+  dx = 0,
 ) {
-  const x = aimFor(people, group, offset);
+  const x = aimFor(people, group, offset) + dx;
   const hit = Math.abs(x - roof.x) <= roof.width / 2 - 24;
   const perfect =
     hit &&
@@ -142,29 +183,49 @@ export function sunLands(
 }
 export function waveAt(t: number) {
   t = Math.max(0, Math.min(t, GAME_SECONDS));
-  const wave = Math.min(2, Math.floor(t / 45));
-  const local = t - wave * 45;
-  const resting = wave > 0 && local < 3;
-  const playTime = Math.max(0, local - (wave > 0 ? 3 : 0));
-  const period = (wave === 0 ? 45 : 42) / SHOTS[wave];
-  const index = Math.min(SHOTS[wave] - 1, Math.floor(playTime / period + 1e-9));
-  const beat = index + SHOTS.slice(0, wave).reduce((n, v) => n + v, 0);
-  const group = SEQUENCE[beat % SEQUENCE.length];
-  const next = SEQUENCE[(beat + 1) % SEQUENCE.length];
-  const progress = Math.max(0, (playTime - index * period) / period);
+  const wave = Math.min(2, Math.floor(t / WAVE_SECONDS));
+  const sizes = SHOWERS[wave];
+  const index = Math.min(
+    sizes.length - 1,
+    Math.floor(
+      ((t - wave * WAVE_SECONDS) * sizes.length) / WAVE_SECONDS + 1e-9,
+    ),
+  );
+  const beat =
+    index +
+    (wave === 0
+      ? 0
+      : wave === 1
+        ? SHOWERS[0].length
+        : SHOWERS[0].length + SHOWERS[1].length);
+  const volley = VOLLEYS[beat];
+  const next = VOLLEYS[beat + 1];
+  const progress = Math.min(1, Math.max(0, (t - volley.start) / volley.period));
   return {
-    wave,
-    beat,
+    ...volley,
     progress,
-    resting,
-    group,
-    next,
-    warning: !resting && index < SHOTS[wave] - 1 && progress >= IMPACT,
+    next: next?.group ?? volley.group,
+    warning: !!next && progress >= 0.48,
     offset:
       wave === 0
         ? 0
-        : Math.sin(t / (wave === 1 ? 7 : 5)) * (wave === 1 ? 90 : 130),
+        : Math.sin(t / (wave === 1 ? 2.4 : 1.8)) * (wave === 1 ? 74 : 112),
   };
+}
+
+// A long frame can cross several landing times, including a row just before a wave change.
+export function landings(from: number, to: number) {
+  const events = [];
+  const start = waveAt(from).beat,
+    end = waveAt(to).beat;
+  for (let i = start; i <= end; i++) {
+    const v = VOLLEYS[i];
+    for (const drop of v.drops) {
+      const at = v.start + drop.impact * v.period;
+      if (at > from && at <= to) events.push({ at, drop, volley: v });
+    }
+  }
+  return events.sort((a, b) => a.at - b.at);
 }
 export function arcadeStep(
   t: number,
@@ -174,21 +235,21 @@ export function arcadeStep(
 ) {
   const state = waveAt(t);
   const duration = Math.max(0, Math.min(dt, 0.1, GAME_SECONDS - t));
-  if (state.resting) return { earned: 0, possible: 0 };
+
   const count = people
     .slice(state.group * 2, state.group * 2 + 2)
     .filter((p) => coveredByRoof(p.x, [roof], state.offset)).length;
   return { earned: count * duration, possible: 2 * duration };
 }
 export const testOffset = (seconds: number) =>
-  Math.sin((seconds / 12) * Math.PI * 2) * 75;
+  Math.sin((seconds / AFTERNOON) * Math.PI * 2) * 75;
 export function readBest() {
   try {
     return Math.max(
       0,
       Math.min(
         100,
-        Number(localStorage.getItem("shade-shift-v3-best") || 0) || 0,
+        Number(localStorage.getItem("shade-shift-nine-best") || 0) || 0,
       ),
     );
   } catch {
@@ -198,7 +259,7 @@ export function readBest() {
 export function writeBest(n: number) {
   const value = Math.max(readBest(), n);
   try {
-    localStorage.setItem("shade-shift-v3-best", String(value));
+    localStorage.setItem("shade-shift-nine-best", String(value));
   } catch {
     /* local storage is optional */
   }

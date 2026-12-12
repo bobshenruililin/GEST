@@ -1,4 +1,4 @@
-import { Crossing, SunFlight, Impact } from "./StreetPlay";
+import { Crossing, SunFlight, Impact, DropMarker } from "./StreetPlay";
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as Pointer, KeyboardEvent as Key } from "react";
 import { Icon, Sprite } from "./art";
@@ -7,7 +7,8 @@ import type { Roof } from "./World";
 import {
   ARCADE_PEOPLE,
   GAME_SECONDS,
-  IMPACT,
+  landings,
+  AFTERNOON,
   TOTAL_SHOTS,
   aimFor,
   sunLands,
@@ -73,8 +74,8 @@ export default function App({
   settings: ControlsState;
 }) {
   const { lang } = settings;
-  const [skyShift, setSkyShift] = useState(() =>
-    Math.max(0, 1080 - (1920 * innerHeight) / innerWidth),
+  const [skyShift, setSkyShift] = useState(
+    () => 1080 - (1920 * innerHeight) / innerWidth,
   );
   const t = text[lang];
   const say = (en: string, zh: string) => (lang === "en" ? en : zh);
@@ -102,20 +103,22 @@ export default function App({
   const [moves, setMoves] = useState(0);
   const [landed, setLanded] = useState<number | null>(null);
   const [caught, setCaught] = useState(0);
-  const [catchFx, setCatchFx] = useState({
-    at: -10,
-    x: 0,
-    count: 0,
-    beat: -1,
-    hit: false,
-    perfect: false,
-  });
+  type Collision = {
+    at: number;
+    id: number;
+    x: number;
+    count: number;
+    hit: boolean;
+    perfect: boolean;
+  };
+  const [flashes, setFlashes] = useState<Collision[]>([]);
+  const catchFx = flashes[flashes.length - 1];
   const [history, setHistory] = useState<Roof[][]>([]);
   const lastDrag = useRef<Roof[] | null>(null);
   const [gaps, setGaps] = useState<number[]>([]);
   const gapsRef = useRef<Set<number>>(new Set());
   const [longestRun, setLongestRun] = useState(0);
-  const catchRun = useRef({ beat: -1, count: 0 });
+  const catchRun = useRef(0);
   const svg = useRef<SVGSVGElement>(null);
 
   const result = useRef<HTMLElement>(null);
@@ -154,15 +157,17 @@ export default function App({
   const allCovered = coveredCount === people.length && clear;
   const targetCovered =
     phase === "arcade" &&
-    !arcade.resting &&
     covered[arcade.group * 2] &&
     covered[arcade.group * 2 + 1];
-  const impactAge = elapsed - catchFx.at;
-  const catchVisible =
-    phase === "arcade" && !arcade.resting && catchFx.hit && impactAge < 0.87;
+  const impactAge = catchFx ? elapsed - catchFx.at : Infinity;
+  const catchVisible = phase === "arcade" && catchFx?.hit && impactAge < 0.41;
   const skyScale = Math.min(1, Math.max(0.55, (401 - skyShift) / 384));
   const percent = possible > 0 ? Math.round((earned / possible) * 100) : 0;
-  const sunX = phase === "home" ? 1400 : 1350 - offset * 0.8;
+  const sunX =
+    phase === "arcade" ? 960 : phase === "home" ? 1400 : 1350 - offset * 0.8;
+  const streetExtra = Math.max(0, -skyShift - 240);
+  const touch =
+    matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 1;
   const remaining = Math.ceil(GAME_SECONDS - elapsed);
   const timeLabel = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
 
@@ -193,8 +198,7 @@ export default function App({
     if (ready && initial) start(initial === "shade" ? "puzzle" : "arcade");
   }, [ready, initial]);
   useEffect(() => {
-    const resize = () =>
-      setSkyShift(Math.max(0, 1080 - (1920 * innerHeight) / innerWidth));
+    const resize = () => setSkyShift(1080 - (1920 * innerHeight) / innerWidth);
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, []);
@@ -229,28 +233,36 @@ export default function App({
     setMoves((n) => Math.max(0, n - 1));
     chime("drop");
   }
-  function handleImpact(state: ReturnType<typeof waveAt>, time: number) {
-    if (
-      state.resting ||
-      state.progress < IMPACT ||
-      catchRun.current.beat === state.beat
-    )
-      return;
-    const { hit, x, perfect } = sunLands(
-      peopleRef.current,
-      state.group,
-      roofsRef.current[0],
-      state.offset,
-    );
-    const count = hit ? catchRun.current.count + 1 : 0;
-    catchRun.current = { beat: state.beat, count };
-    setCatchFx({ at: time, x, hit, perfect, beat: state.beat, count });
-    if (hit) {
-      setCaught((n) => n + 1);
-      setLongestRun((n) => Math.max(n, count));
+  function handleImpact(from: number, to: number) {
+    const batch: Collision[] = [];
+    let hits = 0;
+    let longest = 0;
+    for (const { at, drop, volley } of landings(from, to)) {
+      const landing = sunLands(
+        peopleRef.current,
+        volley.group,
+        roofsRef.current[0],
+        waveAt(at).offset,
+        drop.dx,
+      );
+      if (landing.hit) {
+        hits++;
+        catchRun.current++;
+        longest = Math.max(longest, catchRun.current);
+      } else catchRun.current = 0;
+      batch.push({ at, id: drop.id, ...landing, count: catchRun.current });
+    }
+    if (!batch.length) return;
+    setFlashes((old) => [...old.filter((f) => to - f.at < 0.33), ...batch]);
+    if (hits) {
+      setCaught((n) => n + hits);
+      setLongestRun((n) => Math.max(n, longest));
       setLanded(0);
-      chime(perfect ? "shade" : "drop");
-    } else chime("shift");
+    }
+    // One response per row keeps nine simultaneous notes from overwhelming the speaker.
+    const last = batch[batch.length - 1];
+    if (last.id % 3 === 0)
+      chime(last.hit ? (last.perfect ? "shade" : "drop") : "shift");
   }
   function moveRoof(id: number, x: number) {
     setRoofs((prev) => shiftRoofs(prev, id, x));
@@ -283,18 +295,11 @@ export default function App({
     coveredBefore.current = 0;
     setLanded(null);
     setCaught(0);
-    setCatchFx({
-      at: -10,
-      x: 0,
-      count: 0,
-      beat: -1,
-      hit: false,
-      perfect: false,
-    });
+    setFlashes([]);
     setHistory([]);
     setGaps([]);
     setLongestRun(0);
-    catchRun.current = { beat: -1, count: 0 };
+    catchRun.current = 0;
     setRoofs(
       next === "arcade"
         ? [{ x: 410, width: 520, art: "awning-coral" }]
@@ -340,7 +345,14 @@ export default function App({
     setPaused(wasPaused.current);
   }
   function grab(e: Pointer<SVGGElement>, id: number) {
-    if (!active || paused || testing) return;
+    if (
+      !active ||
+      paused ||
+      testing ||
+      drag.current ||
+      (phase === "arcade" && e.pointerType !== "mouse")
+    )
+      return;
     e.preventDefault();
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -358,8 +370,20 @@ export default function App({
   function move(e: Pointer<SVGSVGElement>) {
     if (!active || paused || testing) return;
     const d = drag.current;
+    if (
+      d &&
+      phase === "arcade" &&
+      e.pointerType !== "mouse" &&
+      Math.abs(pointX(e) - d.x) < 12
+    )
+      return;
     if (d && d.pointer === e.pointerId)
-      moveRoof(d.id, d.origin + pointX(e) - d.x);
+      moveRoof(
+        d.id,
+        phase === "arcade" && e.pointerType !== "mouse"
+          ? pointX(e)
+          : d.origin + pointX(e) - d.x,
+      );
     else if (phase === "arcade" && e.pointerType === "mouse")
       moveRoof(0, pointX(e));
   }
@@ -381,7 +405,15 @@ export default function App({
   function place(e: Pointer<SVGSVGElement>) {
     if (!active || paused || testing || drag.current) return;
     if (phase === "puzzle") remember(roofs);
-    moveRoof(selected, pointX(e));
+    const x = pointX(e);
+    // On glass, tap anywhere in a column to shade its pair. Drag for fine positioning.
+    const lane = x < 655 ? 0 : x < 1260 ? 1 : 2;
+    moveRoof(
+      selected,
+      phase === "arcade" && e.pointerType !== "mouse"
+        ? aimFor(people, lane, offset)
+        : x,
+    );
     if (phase === "arcade") {
       drag.current = {
         id: 0,
@@ -508,7 +540,7 @@ export default function App({
     const begin = performance.now();
     let id = 0;
     function animate(now: number) {
-      const k = Math.max(0, Math.min(1, (now - begin) / 1100));
+      const k = Math.max(0, Math.min(1, (now - begin) / 420));
       setOffset(from + ((to - from) * (1 - Math.cos(k * Math.PI))) / 2);
       if (k < 1) id = requestAnimationFrame(animate);
     }
@@ -536,12 +568,13 @@ export default function App({
       const step = arcadeStep(time, dt, roofsRef.current[0], peopleRef.current);
       points += step.earned;
       total += step.possible;
+      handleImpact(time, time + dt);
       time += dt;
       setElapsed(time);
       setEarned(points);
       setPossible(total);
       const state = waveAt(time);
-      handleImpact(state, time);
+
       setOffset(state.offset);
       if (time >= GAME_SECONDS) {
         setBest(writeBest(total > 0 ? Math.round((points / total) * 100) : 0));
@@ -562,7 +595,7 @@ export default function App({
     function tick(now: number) {
       const dt = Math.max(0, Math.min((now - last) / 1000, 0.08));
       last = now;
-      time = Math.min(12, time + dt);
+      time = Math.min(AFTERNOON, time + dt);
       const shift = testOffset(time);
       setOffset(shift);
       setTestTime(time);
@@ -574,7 +607,7 @@ export default function App({
           }
         },
       );
-      if (time >= 12) {
+      if (time >= AFTERNOON) {
         setTesting(false);
         if (testMissed.current) {
           setGaps([...gapsRef.current]);
@@ -596,18 +629,11 @@ export default function App({
       : phase === "result"
         ? say("Okay. Nicely done.", "好啦，遮得唔錯。")
         : phase === "arcade"
-          ? catchVisible
-            ? say(
-                catchFx.count >= 3
-                  ? "Again? Oh, come on."
-                  : "Okay, you caught that one.",
-                "又畀你遮到喎。",
-              )
-            : arcade.resting
-              ? say("Catch your breath.", "抖一抖先。")
-              : arcade.warning
-                ? say("Watch my next move…", "睇吓我下一步⋯")
-                : say("You’ll have to keep up!", "跟唔跟得上？")
+          ? arcade.drops.length === 9
+            ? say("Nine suns!", "九個太陽！")
+            : catchVisible
+              ? say("Too quick!", "咁快手！")
+              : say("Catch us!", "接住呀！")
           : [
               say("I’m not going anywhere. Yet.", "暫時唔郁住。"),
               say("One more neighbour?", "又多一位街坊？"),
@@ -619,24 +645,19 @@ export default function App({
   const heading =
     phase === "arcade"
       ? [
-          say("Follow the sunshine.", "追住陽光遮！"),
-          say("A little less predictable.", "太陽開始曳喇。"),
-          say("One last sunny stretch.", "最後一段陽光！"),
+          say("Catch the suns!", "追住陽光遮！"),
+          say("Double time!", "太陽開始曳喇。"),
+          say("Nine suns!", "九個太陽！"),
         ][arcade.wave]
       : lang === "en"
         ? current.en
         : current.zh;
   const instruction =
     phase === "arcade"
-      ? arcade.resting
-        ? say(
-            "A breather. The next wave starts in a moment.",
-            "抖一抖，下一輪就嚟開始。",
-          )
-        : say(
-            "Catch the little suns. Keep the pair in shade.",
-            "接住小太陽，幫發光嗰兩位街坊遮陰。",
-          )
+      ? say(
+          "Catch the little suns. Keep the pair in shade.",
+          "接住小太陽，幫街坊遮陰。",
+        )
       : testing
         ? say(
             "Watching the shadows. The roofs stay where you put them.",
@@ -654,7 +675,7 @@ export default function App({
         <svg
           className="street-world"
           ref={svg}
-          viewBox="0 0 1920 1320"
+          viewBox={`0 ${-streetExtra} 1920 ${1320 + streetExtra}`}
           preserveAspectRatio="xMidYMax slice"
           onPointerDown={place}
           onPointerMove={move}
@@ -671,22 +692,36 @@ export default function App({
               people={people}
               offset={offset}
               sunX={sunX}
-              skyTop={20 + skyShift}
-              skyScale={skyScale}
+              extraSky={streetExtra}
+              skyTop={
+                phase === "arcade"
+                  ? skyShift + 4
+                  : skyShift +
+                    Math.max(
+                      20,
+                      -skyShift *
+                        (phase === "puzzle" && streetExtra > 260 ? 0.7 : 0.42),
+                    )
+              }
+              skyScale={
+                phase === "arcade"
+                  ? Math.max(
+                      0.35,
+                      Math.min(
+                        streetExtra > 50 ? 1 : 0.65,
+                        (520 - skyShift) / 815,
+                      ),
+                    )
+                  : skyScale
+              }
               quip={quip}
-              hotGroup={
-                phase === "arcade" && !arcade.resting ? arcade.group : -1
-              }
-              showRays={
-                phase === "puzzle" || (phase === "arcade" && !arcade.resting)
-              }
+              hotGroup={phase === "arcade" ? arcade.group : -1}
+              showRays={phase === "puzzle" || phase === "arcade"}
               coveredOverride={covered}
               showStatus={active}
               statusFor={
                 phase === "arcade"
-                  ? arcade.resting
-                    ? []
-                    : [arcade.group * 2, arcade.group * 2 + 1]
+                  ? [arcade.group * 2, arcade.group * 2 + 1]
                   : undefined
               }
               sunFoiled={
@@ -724,7 +759,7 @@ export default function App({
                   />
                 </g>
               ))}
-            {phase === "arcade" && !arcade.resting && (
+            {phase === "arcade" && (
               <g
                 className="target-ground"
                 transform={`translate(${pairCentre(arcade.group)},916)`}
@@ -834,32 +869,42 @@ export default function App({
                     </g>
                   ),
               )}
-            {phase === "arcade" && !arcade.resting && (
+            {phase === "arcade" && (
               <>
-                <SunFlight
-                  group={arcade.group}
-                  progress={arcade.progress}
-                  sunX={sunX}
-                  sunY={20 + skyShift + 273 * skyScale}
-                  goal={pairCentre(arcade.group) - offset}
+                <DropMarker
+                  x={pairCentre(arcade.group) - offset}
                   roof={roofs[0]}
                 />
-                {impactAge < 0.55 && (
-                  <Impact
-                    key={catchFx.beat}
-                    age={impactAge}
-                    x={catchFx.x}
+                {arcade.drops.map((drop) => (
+                  <SunFlight
+                    key={drop.id}
+                    progress={arcade.progress}
+                    drop={drop}
+                    skyTop={skyShift + Math.max(44, -skyShift * 0.27)}
+                    goal={pairCentre(arcade.group) - offset}
                     roof={roofs[0]}
-                    hit={catchFx.hit}
-                    perfect={catchFx.perfect}
+                    burst={arcade.drops.length >= 5}
                   />
+                ))}
+                {flashes.map(
+                  (fx) =>
+                    elapsed - fx.at < 0.32 && (
+                      <Impact
+                        key={fx.id}
+                        age={elapsed - fx.at}
+                        x={fx.x}
+                        roof={roofs[0]}
+                        hit={fx.hit}
+                        perfect={fx.perfect}
+                      />
+                    ),
                 )}
               </>
             )}
             {catchVisible && (
               <g
                 className="catch-reaction"
-                key={catchFx.beat}
+                key={catchFx.id}
                 transform={`translate(${catchFx.x} ${STAGE.roof - roofHeight(roofs[0]) - 25})`}
                 pointerEvents="none"
               >
@@ -925,7 +970,7 @@ export default function App({
                   : `${say("WAVE", "第")} ${arcade.wave + 1} / 3`}
               </div>
               <h1>{heading}</h1>
-              <p>{instruction}</p>
+              {phase === "puzzle" && <p>{instruction}</p>}
             </section>
             <aside className="scoreboard">
               {phase === "puzzle" ? (
@@ -972,8 +1017,8 @@ export default function App({
                           )
                         : testing
                           ? say(
-                              `${Math.ceil(12 - testTime)} seconds of afternoon left…`,
-                              `仲有 ${Math.ceil(12 - testTime)} 秒⋯`,
+                              `${Math.ceil(AFTERNOON - testTime)} seconds of afternoon left…`,
+                              `仲有 ${Math.ceil(AFTERNOON - testTime)} 秒⋯`,
                             )
                           : allCovered
                             ? say(
@@ -1015,20 +1060,15 @@ export default function App({
                 </>
               ) : (
                 <p>
-                  {arcade.warning
+                  {touch
                     ? say(
-                        "Next pair on the dotted line!",
-                        "留意虛線位置，陽光就嚟移過去。",
+                        "Tap under the falling suns or drag the awning.",
+                        "喺小太陽下面點一下，或者拖動帳篷。",
                       )
-                    : arcade.resting
-                      ? say(
-                          "Take a breath. New patterns next.",
-                          "抖一抖，下一輪有新變化。",
-                        )
-                      : say(
-                          "Move the awning with your mouse, or press 1, 2 or 3.",
-                          "移動滑鼠，或者按 1、2、3 揀位置。",
-                        )}
+                    : say(
+                        "Slide the awning or press 1, 2, 3. Catch the suns!",
+                        "移動帳篷，或者按 1、2、3 接住小太陽！",
+                      )}
                 </p>
               )}
             </div>

@@ -6,9 +6,9 @@ Three illustrated games for the GreenTech Youth Learning Lab. A visitor can take
 
 ![A dancer and heat spirit in the painted plaza](docs/screenshots/valencia.png)
 
-- [¡Olé, Calor!](https://gest-shade-shift.vercel.app/valencia) Move the red cape to the blue tile and click on the flash. Thirty passes, three rhythms and a few sidesteps. Good timing calls up a fountain and helps the orange trees grow. The gold belt opens a story from Valencia.
+- [¡Olé, Calor!](https://gest-shade-shift.vercel.app/ole) On iPad, tap the blue tile as it flashes. On a Mac, slide the red cape into place and click on the flash. A hit levels up the dancer immediately. Make 21 of the 30 passes to earn the gold cape and reach 1.9× speed. Good timing calls up a fountain and helps the orange trees grow. The gold belt opens a story from Valencia.
 - [Build a shady street](https://gest-shade-shift.vercel.app/shade) Slide three roofs through six untimed puzzles. Neighbours move at different speeds, Granny stays seated, and the crossing needs a gap. Test the finished design across a moving afternoon.
-- [The Sun Has an Attitude](https://gest-shade-shift.vercel.app/sun) Catch 63 little suns in 135 seconds. Keep the highlighted pair in shade between catches, too. Try to beat the last visitor’s streak.
+- [The Sun Has an Attitude](https://gest-shade-shift.vercel.app/nine-suns) Catch 302 little suns in 45 seconds, up to nine at once. Tap a column to jump there, or drag the roof. Keep the highlighted pair in shade between catches, too. Try to beat the last visitor’s streak.
 
 ![The painted Hong Kong street](docs/screenshots/mac-home.png)
 
@@ -16,7 +16,7 @@ Three illustrated games for the GreenTech Youth Learning Lab. A visitor can take
 
 Download **Shade-Shift.html** once. Open that file in a current desktop browser to play without Wi-Fi. It contains the game code, illustrations and fonts. The website also saves an offline copy in the browser. Wait for **Ready offline** on the game menu before disconnecting. Valencia requires WebGL 2. The Hong Kong games use SVG.
 
-Use a Mac with a mouse, trackpad or keyboard. The controls include English and 繁體中文, optional sound, pause, restart and full screen. Scores stay on the device. See the [booth guide](docs/booth-run.md).
+Use an iPad with touch or a Mac with a mouse, trackpad or keyboard. The controls include English and 繁體中文, optional sound, pause, restart and full screen. Scores stay on the device. See the [booth guide](docs/booth-run.md).
 
 ## Run from source
 

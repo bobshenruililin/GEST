@@ -1068,3 +1068,146 @@ html[data-offline-ready="true"] .booth-links span:before {
     font-size: 16px;
   }
 }
+.arcade .scoreboard {
+  flex-flow: row wrap;
+  justify-content: flex-end;
+  gap: 0 15px;
+  width: min(33%, 344px);
+  font-variant-numeric: tabular-nums;
+}
+.arcade .scoreboard strong {
+  font-size: clamp(26px, 3.2vw, 46px);
+}
+.arcade .sun-count {
+  font-size: clamp(18px, 2.1vw, 32px);
+  line-height: 1.12;
+}
+.arcade .scoreboard [data-testid="score"] {
+  width: 100%;
+  text-align: right;
+  font-size: clamp(15px, 1.5vw, 22px);
+}
+.arcade .clock-line {
+  width: 66%;
+  height: 4px;
+  margin-top: 1px;
+}
+.arcade .mission h1 {
+  margin: 1px 0 0;
+  font-size: clamp(25px, 3.1vw, 55px);
+}
+.arcade .catch-reaction text {
+  animation-duration: 0.46s;
+}
+.arcade .street-actions > p {
+  max-width: 100%;
+  font-size: clamp(16px, 1.6vw, 23px);
+}
+@media (pointer: coarse) {
+  .theatre {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .theatre .control-buttons button {
+    width: 44px;
+    height: 44px;
+  }
+  .theatre .home-word {
+    min-height: 44px;
+  }
+  .theatre .controls {
+    top: 1.45%;
+  }
+  .theatre .control-buttons {
+    gap: 4px;
+  }
+  .chapter {
+    font-size: 15px;
+  }
+  .theatre .street-actions button,
+  .theatre .paper-button,
+  .booth-links button,
+  .theatre .about-corner {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .theatre .street-actions p {
+    font-size: 16px;
+    max-width: 55%;
+  }
+  .arcade .street-actions p {
+    max-width: 100%;
+  }
+  .theatre .street-actions {
+    bottom: 0.35%;
+    min-height: 40px;
+  }
+  .theatre .end-thought,
+  .theatre .questions button,
+  .theatre .answer {
+    font-size: 16px;
+  }
+  .theatre .questions button {
+    min-height: 44px;
+  }
+  .arcade .mission,
+  .arcade .scoreboard {
+    top: max(64px, 9%);
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .arcade .scoreboard {
+    right: 3%;
+  }
+  .arcade .mission {
+    left: 3%;
+  }
+  .arcade .clock-line {
+    width: 95%;
+  }
+  .home .opening {
+    width: 66%;
+    top: 10%;
+  }
+  .home .opening h1 {
+    font-size: 10vw;
+  }
+  .home .game-choices {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .home .game-choices .paper-button,
+  .home .valencia-entry {
+    font-size: clamp(16px, 2.5vw, 24px);
+  }
+  .booth-links,
+  .home .about-corner {
+    bottom: 0;
+    font-size: 14px;
+  }
+  .street-actions {
+    left: 3%;
+    right: 3%;
+    gap: 4px;
+  }
+  .theatre .street-actions .paper-button {
+    padding: 5px 15px;
+    gap: 8px;
+  }
+  .puzzle .street-actions p {
+    font-size: 16px;
+    line-height: 1.25;
+    color: #422535;
+    text-shadow: 0 1px 1px #fff1c8;
+  }
+  .puzzle .street-actions {
+    top: 25%;
+    bottom: auto;
+    flex-wrap: wrap;
+  }
+  .puzzle .street-actions .undo {
+    color: #422535;
+    text-shadow: none;
+  }
+}

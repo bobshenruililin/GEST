@@ -15,6 +15,8 @@ export function readRoute(): Route {
   const route = (
     localFile ? location.hash.slice(1) : location.pathname
   ).replace(/^\/+|\/+$/g, "");
+  if (route === "nine-suns") return "sun";
+  if (route === "ole") return "valencia";
   if (
     route === "shade" ||
     route === "sun" ||

@@ -16,6 +16,10 @@ import {
   crossingClear,
   sunLands,
   TOTAL_SHOTS,
+  VOLLEYS,
+  landings,
+  AFTERNOON,
+  aimFor,
 } from "../src/rules";
 
 describe("the shared shade geometry", () => {
@@ -37,13 +41,13 @@ describe("the shared shade geometry", () => {
     for (let i = 1; i < GAME_SECONDS * 100; i++) {
       const current = waveAt(i / 100),
         last = waveAt((i - 1) / 100);
-      if (!current.resting) beats.add(current.beat);
-      if (current.beat === last.beat || current.resting) continue;
+      beats.add(current.beat);
+      if (current.beat === last.beat) continue;
       expect(last.warning).toBe(true);
       expect(last.next).toBe(current.group);
       expect(last.group).not.toBe(current.group);
     }
-    expect(beats.size).toBe(TOTAL_SHOTS);
+    expect(beats.size).toBe(VOLLEYS.length);
   });
   it("separates an edge catch from a catch covering the full pair", () => {
     const roof = { ...freshRoofs()[0], x: 410 };
@@ -91,19 +95,46 @@ describe("rebuilt street rules", () => {
       ...r,
       x: [390, 885, 1430][i],
     }));
-    for (let s = 0; s <= 12; s += 0.05)
+    for (let s = 0; s <= AFTERNOON; s += 0.05)
       expect(
         getCoverage(LEVELS[5].people, roofs, testOffset(s)).every(Boolean),
       ).toBe(true);
   });
-  it("includes two recovery breaks and three progressively quicker waves", () => {
-    expect(waveAt(46).resting).toBe(true);
-    expect(waveAt(91).resting).toBe(true);
-    expect(waveAt(49).resting).toBe(false);
-    expect(waveAt(120).wave).toBe(2);
-    expect(GAME_SECONDS).toBe(135);
+  it("speeds up each wave with no dead time and allows every nine-sun burst to be caught", () => {
+    expect(GAME_SECONDS).toBe(45);
+    expect(waveAt(16).period).toBeLessThan(waveAt(1).period);
+    expect(waveAt(31).period).toBeLessThan(waveAt(16).period);
+    expect(TOTAL_SHOTS).toBe(302);
+    expect(Math.max(...VOLLEYS.map((v) => v.drops.length))).toBe(9);
+    for (const fps of [15, 30, 60, 120]) {
+      const contacts = new Set<number>();
+      for (let i = 1; i <= GAME_SECONDS * fps; i++) {
+        for (const { drop, at, volley } of landings((i - 1) / fps, i / fps)) {
+          expect(contacts.has(drop.id)).toBe(false);
+          contacts.add(drop.id);
+          const { offset, group, beat } = waveAt(at);
+          expect(beat).toBe(volley.beat);
+          const roof = {
+            x: roofClamp(aimFor(ARCADE_PEOPLE, group, offset), 520),
+            width: 520,
+            art: "awning-coral" as const,
+          };
+          expect(
+            sunLands(ARCADE_PEOPLE, group, roof, offset, drop.dx).hit,
+          ).toBe(true);
+        }
+      }
+      expect(contacts.size).toBe(TOTAL_SHOTS);
+    }
   });
-  it("can earn a perfect game score; rest time is excluded", () => {
+  it("scores partial catches near a roof edge", () => {
+    const roof = { x: 565, width: 520, art: "awning-coral" as const };
+    const catches = VOLLEYS[6].drops.filter(
+      (d) => sunLands(ARCADE_PEOPLE, 0, roof, 0, d.dx).hit,
+    );
+    expect(catches.length).toBe(6);
+  });
+  it("can earn a perfect game score across 45 seconds", () => {
     let earned = 0,
       possible = 0;
     for (let i = 0; i < GAME_SECONDS * 100; i++) {
@@ -119,7 +150,7 @@ describe("rebuilt street rules", () => {
       earned += points.earned;
       possible += points.possible;
     }
-    expect(possible).toBeCloseTo(258, 1);
+    expect(possible).toBeCloseTo(90, 1);
     expect(earned).toBeCloseTo(possible, 1);
   });
 });
@@ -212,7 +243,7 @@ describe("Valencia", () => {
   it("gives the visitor an untimed practice and never pays out for a premature or repeated sweep", () => {
     const game = new PlazaGame();
     game.start();
-    for (let frame = 0; frame < 800; frame++) game.tick(1 / 30);
+    game.tick(0.1);
     expect(game.phase).toBe("lineup");
     game.sweep();
     expect(game.score).toBe(0);
@@ -245,7 +276,10 @@ describe("Valencia", () => {
         g.tick(1 / fps);
       }
       expect(g.phase).toBe("finish");
-      expect(seconds).toBeGreaterThan(120);
+      expect(seconds).toBeGreaterThan(24);
+      expect(seconds).toBeLessThan(37);
+      expect(g.level).toBe(7);
+      expect(g.speed).toBe(1.9);
       expect(stages.size).toBe(3);
       expect(g.perfects).toBe(TOTAL);
       expect(g.longest).toBe(TOTAL);
@@ -267,6 +301,74 @@ describe("Valencia", () => {
     while (g.phase !== "finish" && g.time < 200) g.tick(1 / 30);
     expect(g.phase).toBe("finish");
     expect(g.splashes).toBe(1);
+  });
+  it("a single touch after the flash works even after a two-lane change", () => {
+    const g = new PlazaGame();
+    g.start();
+    let last = -1;
+    while (g.phase !== "finish" && g.time < 65) {
+      if (
+        g.ready &&
+        last !== g.pass &&
+        g.age >= g.travel + (g.training ? 0 : 0.04)
+      ) {
+        g.tap(g.primary);
+        last = g.pass;
+        if (g.dashing) expect(g.phase).toBe("charge");
+      }
+      g.tick(1 / 60);
+    }
+    expect(g.splashes).toBe(30);
+    expect(g.perfects).toBe(30);
+    expect(g.phase).toBe("finish");
+  });
+  it("charges without hover, rejects the wrong tile, and honours a late tap while the cape travels", () => {
+    const g = new PlazaGame();
+    g.start();
+    for (let i = 0; i < 80; i++) g.tick(1 / 60);
+    expect(g.ready).toBe(true);
+    g.tap(1);
+    expect(g.score).toBe(0);
+    for (let i = 0; i < 20; i++) g.tick(1 / 60);
+    g.tap(-1);
+    expect(g.dashing).toBe(true);
+    expect(g.score).toBe(0);
+    for (let i = 0; i < 10; i++) g.tick(1 / 60);
+    expect(g.score).toBe(150);
+    while (
+      g.time < 6 &&
+      !(
+        g.pass === 1 &&
+        g.phase === "charge" &&
+        g.age > g.travel + g.late - 0.03
+      )
+    )
+      g.tick(1 / 60);
+    g.tap(1);
+    for (let i = 0; i < 10; i++) g.tick(1 / 60);
+    expect(g.splashes).toBe(2);
+  });
+  it("promotes on contact, shortens the next charge and prevents tap spam", () => {
+    const g = new PlazaGame();
+    g.start();
+    const first = g.travel;
+    for (let i = 0; i < 63; i++) g.tick(1 / 60);
+    g.tap(-1);
+    expect(g.level).toBe(1);
+    for (let i = 0; i < 6; i++) g.tick(1 / 60);
+    expect(g.level).toBe(2);
+    expect(g.leveled).toBe(true);
+    while (g.pass === 0 && g.time < 5) g.tick(1 / 60);
+    expect(g.travel).toBeLessThan(first);
+    while (!g.ready && g.time < 5) g.tick(1 / 60);
+    g.tap(-1);
+    g.tap(1);
+    while (g.pass === 1 && g.time < 8) g.tick(1 / 60);
+    expect(g.splashes).toBe(1);
+    expect(g.streak).toBe(0);
+    expect(g.level).toBe(2);
+    g.start();
+    expect(g.level).toBe(1);
   });
   it("uses all three tiles and never stays put even with a repetitive random source", () => {
     for (const random of [() => 0, () => 1]) {

@@ -20,38 +20,56 @@ function makeCape(root: T.Group) {
   const mesh = new T.Mesh(geo, paint());
   mesh.frustumCulled = false;
   root.add(mesh);
-  for (let j = 0; j <= rows; j++)
-    for (let i = 0; i <= cols; i++) {
-      const a = i / cols,
-        b = j / rows;
-      const goldTrim =
-        i === 2 ||
-        i === cols - 2 ||
-        j === rows - 2 ||
-        j === 1 ||
-        (j === rows - 5 && i % 4 === 2);
-      const dye = goldTrim
-        ? gold
-        : j > rows - 3 || i === 0 || i === cols
-          ? "#951336"
-          : new T.Color("#ef1644").lerp(
-              new T.Color("#a40935"),
-              b * 0.43 + Math.sin(a * 25) * 0.08,
-            );
-      new T.Color(dye)
-        .convertLinearToSRGB()
-        .toArray(tints, (j * (cols + 1) + i) * 3);
-    }
+  const silk = [
+    ["#ef1644", "#93052d", "#ffbd42"],
+    ["#ff5923", "#be1337", "#fff0a4"],
+    ["#f21778", "#911561", "#ffe181"],
+    ["#8c39d8", "#431678", "#fbd676"],
+    ["#156ed6", "#122e77", "#a9fff0"],
+    ["#00a99c", "#0a445c", "#fff0a4"],
+    ["#ffc533", "#eb5425", "#fffce0"],
+  ];
   const attr = new T.BufferAttribute(tints, 3);
   geo.setAttribute("tint", attr);
   geo.setAttribute("fresh", attr);
+  let dyed = 0;
+  function dyeCape(level: number) {
+    if (dyed === level) return;
+    dyed = level;
+    const [face, hem, trim] = silk[level - 1];
+    const ink = new T.Color(),
+      shadow = new T.Color(hem);
+    for (let j = 0; j <= rows; j++)
+      for (let i = 0; i <= cols; i++) {
+        const a = i / cols,
+          b = j / rows;
+        const goldTrim =
+          i === 2 ||
+          i === cols - 2 ||
+          j === rows - 2 ||
+          j === 1 ||
+          (j === rows - 5 && i % 4 === 2);
+        const motif =
+          level >= 3 &&
+          Math.abs(
+            Math.abs(i - cols / 2) + Math.abs(j - rows / 2) - level * 1.42,
+          ) < 1;
+        if (goldTrim || motif) ink.set(trim);
+        else if (j > rows - 3 || i === 0 || i === cols) ink.set(hem);
+        else ink.set(face).lerp(shadow, b * 0.43 + Math.sin(a * 25) * 0.08);
+        ink.convertLinearToSRGB().toArray(tints, (j * (cols + 1) + i) * 3);
+      }
+    attr.needsUpdate = true;
+  }
   return function sail(
     grip: T.Object3D,
     time: number,
     spin: number,
     showcase: boolean,
     velocity: number,
+    level: number,
   ) {
+    dyeCape(level);
     // Rebuild the fabric from the hand outwards. Its hem lags the grip during a sweep.
     const hand = root.worldToLocal(grip.getWorldPosition(vec(0, 0, 0)));
     const facing = showcase ? -1 : 1;
@@ -316,6 +334,7 @@ export function dancer(parent: T.Object3D) {
     stride: number,
     swing: number,
     look: number,
+    level: number,
   ) {
     const running = Math.min(1, Math.abs(velocity) / 4);
     pivot.rotation.y = showcase ? 0.61 : 2.56 - 0.21 * swing;
@@ -342,7 +361,7 @@ export function dancer(parent: T.Object3D) {
           : -0.56 + 0.48 * running * Math.sin(stride) + swing * 1.24;
       shoulder.rotation.y = s === -1 ? -0.07 + 0.33 * swing : 0.2;
     }
-    cape(parts[0].end, t, swing, showcase, velocity);
+    cape(parts[0].end, t, swing, showcase, velocity, level);
   }
   return { root, pose };
 }

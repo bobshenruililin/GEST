@@ -134,7 +134,7 @@ export function createScene(canvas: HTMLCanvasElement) {
   const tiles = mosaic(scene),
     trees = orchard(scene, renderer);
   let stretch = 1,
-    pixelLimit = 1720;
+    pixelLimit = matchMedia("(pointer:coarse)").matches ? 1280 : 1720;
   const cast = new T.Vector3();
   function resize() {
     const { clientWidth: w, clientHeight: h } = canvas;
@@ -156,10 +156,13 @@ export function createScene(canvas: HTMLCanvasElement) {
     const run = g.phase === "charge",
       turn = g.phase === "turn";
     const success = turn && g.success;
+    const beat = g.age / g.returnTime;
     const splash = success
-      ? ease((g.age - 0.11) / 0.15) * (1 - ease((g.age - 0.8) / 0.55))
+      ? ease((beat - 0.125) / 0.18) * (1 - ease((beat - 0.62) / 0.38))
       : 0;
-    const swing = Math.sin(Math.PI * clamp(g.sweepAgo / 0.66));
+    const swing = Math.sin(
+      Math.PI * clamp(g.sweepAgo / Math.min(0.405, g.returnTime)),
+    );
     const body = dancerArt.root;
     body.position.set(
       showcase ? -2.51 * stretch : g.hero * laneX - 1.24 - 0.15 * swing,
@@ -170,22 +173,23 @@ export function createScene(canvas: HTMLCanvasElement) {
     dancerArt.pose(
       t,
       showcase,
-      g.velocity,
+      clamp(g.velocity, -6.5, 6.5),
       g.stride,
       showcase ? 0.14 + 0.14 * Math.sin(t * 2) : swing,
       g.target - g.hero,
+      g.level,
     );
     shadowPlayer.position.set(body.position.x + 0.12, 0.017, body.position.z);
     shadowPlayer.scale.x = showcase ? 1.34 : 1;
     const foe = monster.root;
     const loc = g.monster;
     const leap = turn
-      ? Math.sin(Math.PI * clamp((g.age - 0.17) / (g.returnTime - 0.17)))
+      ? Math.sin(Math.PI * clamp((g.age - 0.105) / (g.returnTime - 0.105)))
       : 0;
     const shuffle =
       g.phase === "lineup" ? Math.sin(Math.PI * clamp(g.age / g.lineup)) : 0;
     const bounce = Math.max(0, Math.sin(4.2 * t)) * 0.098;
-    const turning = turn ? ease((g.age - 0.38) / 0.78) : 0;
+    const turning = turn ? ease((beat - 0.19) / 0.81) : 0;
     const size = intro
       ? 1.34
       : ending
@@ -219,8 +223,8 @@ export function createScene(canvas: HTMLCanvasElement) {
     const kick = calm
       ? 0
       : success
-        ? Math.pow(1 - clamp((g.age - 0.15) / 0.38), 2) *
-          Math.sin(clamp((g.age - 0.15) / 0.38) * Math.PI)
+        ? Math.pow(1 - clamp((g.age - 0.1) / 0.38), 2) *
+          Math.sin(clamp((g.age - 0.1) / 0.38) * Math.PI)
         : 0;
     camera.position.z = 16 - 0.31 * kick;
     camera.rotation.z = kick * 0.008;
@@ -240,7 +244,7 @@ export function createScene(canvas: HTMLCanvasElement) {
     selection,
     conserve() {
       if (pixelLimit <= 760) return;
-      pixelLimit = pixelLimit === 1720 ? 1120 : 760;
+      pixelLimit = pixelLimit > 1120 ? 1120 : 760;
       resize();
     },
     dispose() {

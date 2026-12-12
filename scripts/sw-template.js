@@ -32,9 +32,15 @@ self.addEventListener("fetch", (event) => {
     return;
   if (
     event.request.mode === "navigate" &&
-    ["/", "/valencia", "/shade", "/sun", "/notes"].includes(
-      url.pathname.replace(/\/$/, "") || "/",
-    )
+    [
+      "/",
+      "/valencia",
+      "/shade",
+      "/sun",
+      "/notes",
+      "/nine-suns",
+      "/ole",
+    ].includes(url.pathname.replace(/\/$/, "") || "/")
   ) {
     event.respondWith(
       caches
